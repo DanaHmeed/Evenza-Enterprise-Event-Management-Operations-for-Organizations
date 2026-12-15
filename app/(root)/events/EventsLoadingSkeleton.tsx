@@ -38,7 +38,7 @@ export default function EventsLoadingSkeleton() {
             className="animate-pulse"
             style={{
               height: "40px",
-              width: "280px",
+              width: "min(100%, 280px)",
               background: "#f0f0ec",
               borderRadius: "4px",
               marginBottom: "12px",
@@ -48,7 +48,7 @@ export default function EventsLoadingSkeleton() {
             className="animate-pulse"
             style={{
               height: "16px",
-              width: "360px",
+              width: "min(100%, 360px)",
               background: "#f5f5f0",
               borderRadius: "3px",
             }}

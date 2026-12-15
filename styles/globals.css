@@ -353,3 +353,33 @@ body:has(#mobile-nav, dialog[open], [aria-modal="true"]) :is(.chat-trigger, .cha
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.site-footer a:hover {
+  color: #111 !important;
+  border-color: #111 !important;
+}
+
+.nav-popover {
+  position: absolute;
+  z-index: 50;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  animation: nav-pop-in 180ms cubic-bezier(.23,1,.32,1);
+}
+.nav-popover[data-open="false"] { animation-name: nav-pop-out; }
+.nav-collapse { display: grid; animation: nav-expand 240ms ease-in-out; }
+.nav-collapse[data-open="false"] { animation-name: nav-contract; }
+@keyframes nav-pop-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes nav-pop-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes nav-expand {
+  from { grid-template-rows: 0fr; opacity: 0; }
+  to { grid-template-rows: 1fr; opacity: 1; }
+}
+@keyframes nav-contract {
+  from { grid-template-rows: 1fr; opacity: 1; }
+  to { grid-template-rows: 0fr; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-popover, .nav-collapse { animation-duration: 1ms; }
+}

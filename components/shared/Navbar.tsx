@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useUser, SignOutButton } from "@clerk/nextjs";
-import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import {
   Menu,
   X,
@@ -30,7 +29,7 @@ import {
   Network,
 } from "lucide-react";
 import { useEffect, useRef, useState, useCallback } from "react";
-import Button from "@/components/shared/button/Button";
+import buttonStyles from "@/components/shared/button/Button.module.scss";
 
 /* ═══════════════════════════════════════════
    Mega-menu content config
@@ -182,196 +181,184 @@ function MegaDropdown({
   onClose: () => void;
 }) {
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Dropdown panel */}
-          <motion.div
-            initial={{ opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+    <MenuTransition open={isOpen} dropdown>
+      <div
+        style={{
+          maxHeight: "calc(100dvh - 72px)",
+          width: "720px",
+          maxWidth: "calc(100vw - 48px)",
+          background: t.surface,
+          border: `1px solid ${t.border}`,
+          borderRadius: "8px",
+          boxShadow:
+            "0 16px 48px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04)",
+          overflowY: "auto",
+          zIndex: 50,
+          display: "flex",
+        }}
+      >
+        {/* Left — Promo Card */}
+        <div
+          style={{
+            width: "240px",
+            background: t.text,
+            padding: "0",
+            display: "flex",
+            flexDirection: "column",
+            flexShrink: 0,
+            position: "relative",
+            overflow: "hidden",
+          }}
+        >
+          {/* Image area */}
+          <div
             style={{
-              position: "absolute",
-              left: "50%",
-              translate: "-50% 0",
-              top: "100%",
-              maxHeight: "calc(100dvh - 72px)",
-              width: "720px",
-              maxWidth: "calc(100vw - 48px)",
-              background: t.surface,
-              border: `1px solid ${t.border}`,
-              borderRadius: "8px",
-              boxShadow:
-                "0 16px 48px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04)",
-              overflowY: "auto",
-              zIndex: 50,
-              display: "flex",
+              position: "relative",
+              width: "100%",
+              height: "180px",
+              overflow: "hidden",
             }}
           >
-            {/* Left — Promo Card */}
+            {promoImage ? (
+              <Image
+                src={promoImage}
+                alt={promoTitle}
+                sizes="240px"
+                fill
+                style={{ objectFit: "cover", opacity: 0.85 }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  background:
+                    "linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%)",
+                }}
+              />
+            )}
+            {/* Gradient overlay */}
             <div
               style={{
-                width: "240px",
-                background: t.text,
-                padding: "0",
-                display: "flex",
-                flexDirection: "column",
-                flexShrink: 0,
-                position: "relative",
-                overflow: "hidden",
+                position: "absolute",
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: "60px",
+                background:
+                  "linear-gradient(to top, #1a1a1a 0%, transparent 100%)",
+              }}
+            />
+          </div>
+
+          {/* Text */}
+          <div
+            style={{
+              padding: "16px 20px 20px",
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+            }}
+          >
+            <h3
+              style={{
+                fontSize: "15px",
+                fontWeight: 600,
+                color: "#fff",
+                margin: 0,
+                lineHeight: 1.3,
               }}
             >
-              {/* Image area */}
+              {promoTitle}
+            </h3>
+            <p
+              style={{
+                fontSize: "12px",
+                color: "rgba(255,255,255,0.55)",
+                margin: 0,
+                lineHeight: 1.5,
+              }}
+            >
+              {promoDesc}
+            </p>
+            <Link
+              href={promoHref}
+              onClick={onClose}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "12px",
+                fontWeight: 600,
+                color: t.accent,
+                textDecoration: "none",
+                marginTop: "auto",
+                paddingTop: "8px",
+              }}
+            >
+              Learn more
+              <ArrowRight style={{ width: "12px", height: "12px" }} />
+            </Link>
+          </div>
+        </div>
+
+        {/* Right — Links grid */}
+        <div
+          style={{
+            flex: 1,
+            padding: "20px 24px",
+            display: "flex",
+            gap: "28px",
+          }}
+        >
+          {sections.map((section) => (
+            <div key={section.title} style={{ flex: 1, minWidth: 0 }}>
+              {/* Section title */}
               <div
                 style={{
-                  position: "relative",
-                  width: "100%",
-                  height: "180px",
-                  overflow: "hidden",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  marginBottom: "12px",
+                  paddingBottom: "8px",
+                  borderBottom: `1px solid ${t.borderLight}`,
                 }}
               >
-                {promoImage ? (
-                  <Image
-                    src={promoImage}
-                    alt={promoTitle}
-                    fill
-                    style={{ objectFit: "cover", opacity: 0.85 }}
-                  />
-                ) : (
-                  <div
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      background:
-                        "linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%)",
-                    }}
-                  />
-                )}
-                {/* Gradient overlay */}
-                <div
+                <span
                   style={{
-                    position: "absolute",
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: "60px",
-                    background:
-                      "linear-gradient(to top, #1a1a1a 0%, transparent 100%)",
+                    fontSize: "10px",
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    letterSpacing: "0.12em",
+                    color: t.textFaint,
                   }}
-                />
+                >
+                  {section.title}
+                </span>
               </div>
 
-              {/* Text */}
+              {/* Items */}
               <div
                 style={{
-                  padding: "16px 20px 20px",
-                  flex: 1,
                   display: "flex",
                   flexDirection: "column",
-                  gap: "8px",
+                  gap: "2px",
                 }}
               >
-                <h3
-                  style={{
-                    fontSize: "15px",
-                    fontWeight: 600,
-                    color: "#fff",
-                    margin: 0,
-                    lineHeight: 1.3,
-                  }}
-                >
-                  {promoTitle}
-                </h3>
-                <p
-                  style={{
-                    fontSize: "12px",
-                    color: "rgba(255,255,255,0.55)",
-                    margin: 0,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {promoDesc}
-                </p>
-                <Link
-                  href={promoHref}
-                  onClick={onClose}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: t.accent,
-                    textDecoration: "none",
-                    marginTop: "auto",
-                    paddingTop: "8px",
-                  }}
-                >
-                  Learn more
-                  <ArrowRight style={{ width: "12px", height: "12px" }} />
-                </Link>
+                {section.items.map((item) => (
+                  <DropdownMenuItem
+                    key={item.label}
+                    item={item}
+                    onClose={onClose}
+                  />
+                ))}
               </div>
             </div>
-
-            {/* Right — Links grid */}
-            <div
-              style={{
-                flex: 1,
-                padding: "20px 24px",
-                display: "flex",
-                gap: "28px",
-              }}
-            >
-              {sections.map((section) => (
-                <div key={section.title} style={{ flex: 1, minWidth: 0 }}>
-                  {/* Section title */}
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "8px",
-                      marginBottom: "12px",
-                      paddingBottom: "8px",
-                      borderBottom: `1px solid ${t.borderLight}`,
-                    }}
-                  >
-                    <span
-                      style={{
-                        fontSize: "10px",
-                        fontWeight: 700,
-                        textTransform: "uppercase",
-                        letterSpacing: "0.12em",
-                        color: t.textFaint,
-                      }}
-                    >
-                      {section.title}
-                    </span>
-                  </div>
-
-                  {/* Items */}
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "2px",
-                    }}
-                  >
-                    {section.items.map((item) => (
-                      <DropdownMenuItem
-                        key={item.label}
-                        item={item}
-                        onClose={onClose}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+          ))}
+        </div>
+      </div>
+    </MenuTransition>
   );
 }
 
@@ -514,33 +501,37 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement | null>(null);
-  const [fetchedRole, setFetchedRole] = useState<string | null>(null);
+  const [fetchedRole, setFetchedRole] = useState<{ id: string; role: string } | null>(null);
+  const userId = user?.id;
 
   // Use Clerk publicMetadata when available (instant); fall back to DB fetch for
   // existing users whose metadata hasn't been stamped yet.
   const metaRole = isSignedIn
     ? (user?.publicMetadata?.role as string | undefined)
     : undefined;
-  const userRole = metaRole ?? fetchedRole;
+  const userRole = metaRole ?? (fetchedRole?.id === userId ? fetchedRole?.role : undefined);
 
   useEffect(() => {
-    if (!isSignedIn || !user || metaRole !== undefined) return;
+    if (!isSignedIn || !userId || metaRole !== undefined) return;
+    const controller = new AbortController();
     // Metadata not set yet — fetch from DB and stamp it for next time
     (async () => {
       try {
-        const res = await fetch(`/api/users/${user.id}`);
+        const res = await fetch(`/api/users/${userId}`, { signal: controller.signal });
         if (res.ok) {
           const data = await res.json();
           const role = data.data?.role || data.role || "USER";
-          setFetchedRole(role);
+          if (controller.signal.aborted) return;
+          setFetchedRole({ id: userId, role });
           // Fire-and-forget sync so next load is instant
           fetch("/api/auth/sync-role", { method: "POST" });
         }
       } catch {
-        setFetchedRole("USER");
+        if (!controller.signal.aborted) setFetchedRole({ id: userId, role: "USER" });
       }
     })();
-  }, [isSignedIn, user, metaRole]);
+    return () => controller.abort();
+  }, [isSignedIn, userId, metaRole]);
 
   // Mega dropdown states
   const [exploreOpen, setExploreOpen] = useState(false);
@@ -548,11 +539,10 @@ export default function Navbar() {
   const exploreRef = useRef<HTMLDivElement | null>(null);
   const platformRef = useRef<HTMLDivElement | null>(null);
 
-  // Close timeout for hover intent
-
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -621,19 +611,18 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex justify-between items-center h-[72px]">
           {/* Logo */}
-          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center me-auto lg:me-0 lg:flex-1">
-            <motion.span
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="text-2xl font-bold bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent"
+          <Link prefetch={false} href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center me-auto lg:me-0 lg:flex-1">
+            <span className="block transition-transform hover:scale-105 active:scale-95 text-2xl font-bold bg-gradient-to-r from-orange-500 to-orange-600 bg-clip-text text-transparent"
             >
-              <img
+              <Image
+                sizes="140px"
+                loading="eager"
                 src="/icons/logito.png"
                 alt="Evenza logo"
                 width={140}
                 height={40}
               />
-            </motion.span>
+            </span>
           </Link>
 
           {/* ═══════════════════════════════════
@@ -692,8 +681,8 @@ export default function Navbar() {
               <div className="w-20 h-9 bg-gray-100 rounded-full animate-pulse" />
             ) : !isSignedIn ? (
               <>
-                <Link href="/sign-in">
-                  <Button>Sign In</Button>
+                <Link className={buttonStyles.button} prefetch={false} href="/sign-in">
+                  Sign In
                 </Link>
               </>
             ) : (
@@ -1020,122 +1009,109 @@ export default function Navbar() {
         {/* ═══════════════════════════════════
             Mobile Menu
             ═══════════════════════════════════ */}
-        <MotionConfig reducedMotion="user">
-        <AnimatePresence>
-          {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              id="mobile-nav"
-              transition={{ duration: 0.24, ease: "easeInOut" }}
-              className="lg:hidden overflow-hidden"
+        <MenuTransition open={mobileMenuOpen} id="mobile-nav">
+          <div className="flex flex-col gap-1 max-h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain border-t border-gray-200 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [&_a]:min-h-11 [&_button]:min-h-11">
+            {/* Mobile Explore Accordion */}
+            <MobileAccordion
+              label="Explore"
+              isOpen={mobileExploreOpen}
+              onToggle={() => {
+                setMobileExploreOpen((v) => !v);
+                setMobilePlatformOpen(false);
+              }}
+              sections={exploreDropdown}
+              onClose={() => setMobileMenuOpen(false)}
+            />
+
+            {/* Mobile Platform Accordion */}
+            <MobileAccordion
+              label="Platform"
+              isOpen={mobilePlatformOpen}
+              onToggle={() => {
+                setMobilePlatformOpen((v) => !v);
+                setMobileExploreOpen(false);
+              }}
+              sections={platformDropdown}
+              onClose={() => setMobileMenuOpen(false)}
+            />
+
+            <MobileNavLink
+              href="/about"
+              onClick={() => setMobileMenuOpen(false)}
             >
-              <div className="flex flex-col gap-1 max-h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain border-t border-gray-200 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [&_a]:min-h-11 [&_button]:min-h-11">
-                {/* Mobile Explore Accordion */}
-                <MobileAccordion
-                  label="Explore"
-                  isOpen={mobileExploreOpen}
-                  onToggle={() => {
-                    setMobileExploreOpen((v) => !v);
-                    setMobilePlatformOpen(false);
-                  }}
-                  sections={exploreDropdown}
-                  onClose={() => setMobileMenuOpen(false)}
-                />
+              About
+            </MobileNavLink>
+            <MobileNavLink
+              href="/contact"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Contact
+            </MobileNavLink>
+            <MobileNavLink href="/events" onClick={() => setMobileMenuOpen(false)}>
+              Discover Events
+            </MobileNavLink>
+            {isOrganizer && (
+              <MobileNavLink
+                href="/dashboard"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Dashboard
+              </MobileNavLink>
+            )}
+            {isAdmin && (
+              <MobileNavLink
+                href="/admin"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Admin Panel
+              </MobileNavLink>
+            )}
 
-                {/* Mobile Platform Accordion */}
-                <MobileAccordion
-                  label="Platform"
-                  isOpen={mobilePlatformOpen}
-                  onToggle={() => {
-                    setMobilePlatformOpen((v) => !v);
-                    setMobileExploreOpen(false);
-                  }}
-                  sections={platformDropdown}
-                  onClose={() => setMobileMenuOpen(false)}
-                />
+            <div className="h-px bg-gray-200 my-3" />
 
-                <MobileNavLink
-                  href="/about"
+            {!isSignedIn ? (
+              <div className="flex flex-col gap-2">
+                <Link
+                  href="/sign-in"
                   onClick={() => setMobileMenuOpen(false)}
+                  className="px-5 py-2.5 rounded-full border border-gray-300 text-gray-700 font-medium text-center hover:bg-gray-50 transition-all"
                 >
-                  About
-                </MobileNavLink>
-                <MobileNavLink
-                  href="/contact"
+                  Sign In
+                </Link>
+                <Link
+                  href="/sign-up"
                   onClick={() => setMobileMenuOpen(false)}
+                  className="px-5 py-2.5 rounded-full bg-orange-500 text-white font-medium text-center hover:bg-orange-600 transition-all"
                 >
-                  Contact
-                </MobileNavLink>
-                <MobileNavLink href="/events" onClick={() => setMobileMenuOpen(false)}>
-                  Discover Events
-                </MobileNavLink>
-                {isOrganizer && (
-                  <MobileNavLink
-                    href="/dashboard"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Dashboard
-                  </MobileNavLink>
-                )}
-                {isAdmin && (
-                  <MobileNavLink
-                    href="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    Admin Panel
-                  </MobileNavLink>
-                )}
-
-                <div className="h-px bg-gray-200 my-3" />
-
-                {!isSignedIn ? (
-                  <div className="flex flex-col gap-2">
-                    <Link
-                      href="/sign-in"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="px-5 py-2.5 rounded-full border border-gray-300 text-gray-700 font-medium text-center hover:bg-gray-50 transition-all"
-                    >
-                      Sign In
-                    </Link>
-                    <Link
-                      href="/sign-up"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="px-5 py-2.5 rounded-full bg-orange-500 text-white font-medium text-center hover:bg-orange-600 transition-all"
-                    >
-                      Get Started
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="flex flex-col gap-1">
-                    <MobileNavLink
-                      href="/profile"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      My Profile
-                    </MobileNavLink>
-                    <MobileNavLink
-                      href="/my-tickets"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      My Tickets
-                    </MobileNavLink>
-                    <SignOutButton redirectUrl="/">
-                      <button
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="w-full text-start text-red-600 hover:bg-red-50 font-medium px-4 py-3 rounded-lg transition-all"
-                      >
-                        Log Out
-                      </button>
-                    </SignOutButton>
-                  </div>
-                )}
+                  Get Started
+                </Link>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        </MotionConfig>
+            ) : (
+              <div className="flex flex-col gap-1">
+                <MobileNavLink
+                  href="/profile"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  My Profile
+                </MobileNavLink>
+                <MobileNavLink
+                  href="/my-tickets"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  My Tickets
+                </MobileNavLink>
+                <SignOutButton redirectUrl="/">
+                  <button
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full text-start text-red-600 hover:bg-red-50 font-medium px-4 py-3 rounded-lg transition-all"
+                  >
+                    Log Out
+                  </button>
+                </SignOutButton>
+              </div>
+            )}
+          </div>
+        </MenuTransition>
       </div>
     </nav>
   );
@@ -1175,50 +1151,41 @@ function MobileAccordion({
           }}
         />
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            style={{ overflow: "hidden" }}
-          >
-            <div className="pt-1 pb-2 ps-4">
-              {sections.map((section) => (
-                <div key={section.title} style={{ marginBottom: "8px" }}>
-                  <p
-                    style={{
-                      fontSize: "10px",
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em",
-                      color: t.textFaint,
-                      padding: "4px 12px",
-                      margin: 0,
-                    }}
-                  >
-                    {section.title}
-                  </p>
-                  {section.items.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href || "#"}
-                      onClick={onClose}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
-                      style={{ fontSize: "13px", textDecoration: "none" }}
-                    >
-                      <span style={{ color: t.textFaint, display: "flex" }}>
-                        {item.icon}
-                      </span>
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
+      <MenuTransition open={isOpen}>
+        <div className="pt-1 pb-2 ps-4">
+          {sections.map((section) => (
+            <div key={section.title} style={{ marginBottom: "8px" }}>
+              <p
+                style={{
+                  fontSize: "10px",
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.1em",
+                  color: t.textFaint,
+                  padding: "4px 12px",
+                  margin: 0,
+                }}
+              >
+                {section.title}
+              </p>
+              {section.items.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.href || "#"}
+                  onClick={onClose}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-50 transition-all"
+                  style={{ fontSize: "13px", textDecoration: "none" }}
+                >
+                  <span style={{ color: t.textFaint, display: "flex" }}>
+                    {item.icon}
+                  </span>
+                  {item.label}
+                </Link>
               ))}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          ))}
+        </div>
+      </MenuTransition>
     </div>
   );
 }
@@ -1236,6 +1203,7 @@ function NavLink({
 }) {
   return (
     <Link
+      prefetch={false}
       href={href}
       className="relative text-gray-600 hover:text-gray-900 transition-colors font-medium text-sm group"
     >
@@ -1256,6 +1224,7 @@ function MobileNavLink({
 }) {
   return (
     <Link
+      prefetch={false}
       href={href}
       onClick={onClick}
       className="text-gray-700 hover:text-gray-900 hover:bg-gray-50 transition-all font-medium px-4 py-3 rounded-lg"
@@ -1278,6 +1247,7 @@ function AccountDropdownLink({
 }) {
   return (
     <Link
+      prefetch={false}
       href={href}
       onClick={onClick}
       style={{
@@ -1303,5 +1273,33 @@ function AccountDropdownLink({
       <span style={{ color: "#aaa", display: "flex" }}>{icon}</span>
       {label}
     </Link>
+  );
+}
+
+// Keep the panel mounted during its exit transition only. Closed menus
+// shouldn't initiate image requests or route prefetches.
+function MenuTransition({ open, dropdown, id, children }: {
+  open: boolean;
+  dropdown?: boolean;
+  id?: string;
+  children: React.ReactNode;
+}) {
+  const [mounted, setMounted] = useState(false);
+  if (!open && !mounted) return null;
+  return (
+    <div
+      id={id}
+      className={dropdown ? "nav-popover" : "nav-collapse"}
+      data-open={open}
+      inert={!open}
+      onAnimationStart={(event) => {
+        if (event.target === event.currentTarget && open) setMounted(true);
+      }}
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && !open) setMounted(false);
+      }}
+    >
+      {dropdown ? children : <div className="overflow-hidden">{children}</div>}
+    </div>
   );
 }

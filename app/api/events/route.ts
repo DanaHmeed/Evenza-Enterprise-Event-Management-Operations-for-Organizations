@@ -1,5 +1,7 @@
 // app/api/events/route.ts
+import { revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
+import { getEventCards, parsePage } from "@/lib/db/event-cards";
 import prisma from "@/lib/db/prisma";
 import { requireOrganizer, isAuthError } from "@/lib/auth/require-role";
 import { createEventSchema } from "@/lib/validations/event.schema";
@@ -9,6 +11,17 @@ import { ZodError } from "zod";
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
+
+    if (searchParams.get("view") === "cards") {
+      const listing = await getEventCards(
+        parsePage(searchParams.get("page")),
+        searchParams.get("search")?.trim() ?? "",
+        searchParams.get("categoryId") ?? "",
+      );
+      return NextResponse.json({ success: true, ...listing }, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
 
     const page     = Math.max(1, parseInt(searchParams.get("page")     || "1",  10) || 1);
     const pageSize = Math.min(
@@ -259,10 +272,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    try {
-      const { revalidateTag } = await import("next/cache");
-     // revalidateTag("events");
-    } catch { /* revalidation is best-effort */ }
+    revalidateTag("events", { expire: 0 });
 
     return NextResponse.json(
       { success: true, data: event, message: "Event created successfully" },

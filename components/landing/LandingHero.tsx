@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { motion } from "framer-motion";
 
 const bars = [2, 1, 3, 1, 2, 4, 1, 2, 3, 1, 4, 2, 1, 3, 2, 1];
 
@@ -30,19 +27,28 @@ export default function LandingHero() {
         .evenza-ticket__foot{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:27px}.evenza-ticket__code{display:flex;gap:3px;align-items:flex-end;height:42px}.evenza-ticket__code i{display:block;height:100%;background:#11100e}.evenza-ticket__number{font:700 9px/1.5 var(--font-dm-sans),sans-serif;letter-spacing:.15em;text-align:end;text-transform:uppercase}.evenza-hero__note{position:absolute;left:0;bottom:18px;color:rgba(243,238,229,.4);font:500 9px/1.6 var(--font-dm-sans),sans-serif;letter-spacing:.16em;text-transform:uppercase;transform:rotate(-90deg) translateY(100%);transform-origin:bottom left}
         @media(max-width:960px){.evenza-hero__grid{grid-template-columns:1fr;padding-top:108px;gap:64px}.evenza-hero__copy{max-width:760px}.evenza-hero__visual{min-height:470px}.evenza-ticket{width:min(82vw,420px)}.evenza-hero__edition{right:calc(50% - 250px)}}
         @media(max-width:560px){.evenza-hero__grid{width:min(100% - 32px,1360px);min-height:auto;padding:100px 0 54px;gap:48px}.evenza-hero h1{font-size:clamp(3rem,15vw,4.5rem);line-height:.91}.evenza-hero__body,.evenza-hero__actions{padding-inline-start:0}.evenza-hero__actions{align-items:stretch}.evenza-hero__button{flex:1 1 100%}.evenza-hero__visual{min-height:420px}.evenza-ticket{width:calc(100% - 20px);min-height:405px;padding:25px;transform:rotate(1deg)}.evenza-ticket__title{margin:27px 0 22px}.evenza-hero__edition,.evenza-hero__note{display:none}}
+        /* Start the existing reveal at first paint without waiting for hydration. */
+        @keyframes hero-eyebrow { from { opacity: 0; transform: translateX(-16px); } }
+        @keyframes hero-title { from { opacity: 0; transform: translateY(20px); } }
+        @keyframes hero-actions { from { opacity: 0; } }
+        @keyframes hero-ticket { from { opacity: 0; transform: translateY(26px) rotate(-1deg); } }
+        .evenza-hero__eyebrow { animation: hero-eyebrow .55s ease-out backwards; }
+        .evenza-hero h1 { animation: hero-title .7s cubic-bezier(.22,1,.36,1) .08s backwards; }
+        .evenza-hero__actions { animation: hero-actions .5s ease-out .35s backwards; }
+        .evenza-hero__visual { animation: hero-ticket .8s cubic-bezier(.22,1,.36,1) .18s backwards; }
         @media(prefers-reduced-motion:reduce){.evenza-hero *,.evenza-hero *:before,.evenza-hero *:after{scroll-behavior:auto!important;animation:none!important;transition-duration:.01ms!important}}
       `}</style>
       <div className="evenza-hero__grid">
         <div className="evenza-hero__copy">
-          <motion.p className="evenza-hero__eyebrow" initial={{opacity:0,x:-16}} animate={{opacity:1,x:0}} transition={{duration:.55}}>One platform. Every kind of gathering.</motion.p>
-          <motion.h1 id="evenza-hero-title" initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.7,delay:.08,ease:[.22,1,.36,1]}}>Make the event.<br/>Find the <em>people.</em></motion.h1>
+          <p className="evenza-hero__eyebrow">One platform. Every kind of gathering.</p>
+          <h1 id="evenza-hero-title">Make the event.<br/>Find the <em>people.</em></h1>
           <p className="evenza-hero__body">Evenza brings discovery, registration, ticketing, and event operations into one considered experience—for the people hosting and the people showing up.</p>
-          <motion.div className="evenza-hero__actions" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.5,delay:.35}}>
+          <div className="evenza-hero__actions">
             <Link href="/events" className="evenza-hero__button">Discover events<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg></Link>
             <Link href="/#platform" className="evenza-hero__button evenza-hero__button--secondary">See the platform</Link>
-          </motion.div>
+          </div>
         </div>
-        <motion.div className="evenza-hero__visual" initial={{opacity:0,y:26,rotate:-1}} animate={{opacity:1,y:0,rotate:0}} transition={{duration:.8,delay:.18,ease:[.22,1,.36,1]}} aria-hidden="true">
+        <div className="evenza-hero__visual" aria-hidden="true">
           <span className="evenza-hero__edition">Evenza / Live edition</span>
           <article className="evenza-ticket">
             <header className="evenza-ticket__top"><span className="evenza-ticket__mark"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17.5V7l7-4 7 4v10.5L12 22l-7-4.5Z" stroke="currentColor" strokeWidth="1.4"/><path d="m8 14 4-7 4 7-4 3-4-3Z" fill="currentColor"/></svg></span><span className="evenza-ticket__meta">Admit one<br/>All access</span></header>
@@ -51,7 +57,7 @@ export default function LandingHero() {
             <footer className="evenza-ticket__foot"><span className="evenza-ticket__code">{bars.map((width,index)=><i key={index} style={{width}}/>)}</span><span className="evenza-ticket__number">EVZ / 2026<br/>Your event begins here</span></footer>
           </article>
           <span className="evenza-hero__note">Designed for hosts &amp; guests</span>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

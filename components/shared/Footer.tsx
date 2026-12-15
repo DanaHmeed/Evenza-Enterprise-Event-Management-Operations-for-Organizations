@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 
 const t = {
@@ -8,7 +6,7 @@ const t = {
   borderLight:  "#f0f0ec",
   text:         "#111111",
   textSecondary:"#555555",
-  textMuted:    "#999999",
+  textMuted:    "#707070",
   sans:         "'DM Sans', sans-serif",
 };
 
@@ -36,7 +34,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer
+    <footer className="site-footer"
       style={{
         background: t.bg,
         fontFamily: t.sans,
@@ -61,7 +59,7 @@ export default function Footer() {
         >
           {/* Brand column */}
           <div>
-            <Link
+            <Link prefetch={false}
               href="/"
               style={{
                 display: "inline-block",
@@ -103,14 +101,6 @@ export default function Footer() {
                 paddingBottom: "2px",
                 transition: "color 0.2s, border-color 0.2s",
               }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = t.text;
-                e.currentTarget.style.borderColor = t.text;
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = t.textSecondary;
-                e.currentTarget.style.borderColor = t.border;
-              }}
             >
               support@evenza.com
             </a>
@@ -119,7 +109,7 @@ export default function Footer() {
           {/* Link columns */}
           {Object.entries(footerLinks).map(([heading, links]) => (
             <div key={heading}>
-              <h4
+              <h2
                 style={{
                   fontSize: "11px",
                   fontWeight: 500,
@@ -130,7 +120,7 @@ export default function Footer() {
                 }}
               >
                 {heading}
-              </h4>
+              </h2>
               <ul
                 style={{
                   listStyle: "none",
@@ -143,7 +133,7 @@ export default function Footer() {
               >
                 {links.map((link) => (
                   <li key={link.label}>
-                    <Link
+                    <Link prefetch={false}
                       href={link.href}
                       style={{
                         fontSize: "14px",
@@ -152,12 +142,6 @@ export default function Footer() {
                         textDecoration: "none",
                         transition: "color 0.18s",
                       }}
-                      onMouseEnter={(e) =>
-                        (e.currentTarget.style.color = t.text)
-                      }
-                      onMouseLeave={(e) =>
-                        (e.currentTarget.style.color = t.textMuted)
-                      }
                     >
                       {link.label}
                     </Link>
@@ -188,7 +172,7 @@ export default function Footer() {
               { label: "Privacy", href: "/privacy" },
               { label: "Terms",   href: "/terms"   },
             ].map(({ label, href }) => (
-              <Link
+              <Link prefetch={false}
                 key={label}
                 href={href}
                 style={{
@@ -198,10 +182,6 @@ export default function Footer() {
                   textDecoration: "none",
                   transition: "color 0.18s",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.color = t.text)}
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.color = t.textMuted)
-                }
               >
                 {label}
               </Link>

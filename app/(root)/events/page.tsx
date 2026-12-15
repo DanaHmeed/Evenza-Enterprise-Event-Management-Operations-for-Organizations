@@ -1,20 +1,19 @@
 // app/(root)/events/page.tsx
 import { Suspense } from "react";
+import { getEventCards, parsePage } from "@/lib/db/event-cards";
 import prisma from "@/lib/db/prisma";
 import { unstable_cache } from "next/cache";
 import EventsClient from "./EventsClient";
 import EventsLoadingSkeleton from "./EventsLoadingSkeleton";
 
-export const revalidate = 60;
-
 interface PageProps {
-  searchParams: Promise<{ [key: string]: string | undefined }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 const getCategories = unstable_cache(
   async () => {
     return prisma.category.findMany({
-      select: { id: true, name: true, slug: true, color: true },
+      select: { id: true, name: true },
       orderBy: { name: "asc" },
     });
   },
@@ -22,97 +21,46 @@ const getCategories = unstable_cache(
   { revalidate: 300, tags: ["categories"] }
 );
 
-async function getEvents(page: number, pageSize: number) {
-  const where = { status: "PUBLISHED" as const };
+// Only the public first page is shared. Searches, filters and subsequent
+// pages query Prisma directly. Writes expire the listing tag immediately.
+const getFirstPage = unstable_cache(
+  () => getEventCards(1, "", ""),
+  ["published-event-cards-v1"],
+  { revalidate: 30, tags: ["events", "categories"] }
+);
 
-
-  
-  const [events, total] = await Promise.all([
-    prisma.event.findMany({
-      where,
-      select: {
-        id: true,
-        title: true,
-        slug: true,
-        summary: true,
-        banner: true,
-        startDate: true,
-        endDate: true,
-        eventType: true,
-        price: true,
-        currency: true,
-        isOnline: true,
-        city: true,
-        venueName: true,
-        status: true,
-        category: {
-          select: { id: true, name: true, slug: true, color: true },
-        },
-        _count: { select: { registrations: true } },
-      },
-      orderBy: { startDate: "asc" },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
-    prisma.event.count({ where }),
-  ]);
-
-  return { events, total };
-}
-
-async function EventsData({
-  page,
-  pageSize,
-}: {
+async function EventsData({ page, search, categoryId }: {
   page: number;
-  pageSize: number;
+  search: string;
+  categoryId: string;
 }) {
-  const [{ events, total }, categories] = await Promise.all([
-    getEvents(page, pageSize),
+  const [{ data, pagination }, categories] = await Promise.all([
+    page === 1 && !search && !categoryId ? getFirstPage() : getEventCards(page, search, categoryId),
     getCategories(),
   ]);
 
-  const serializedEvents = events.map((e) => ({
-    id: e.id,
-    slug: e.slug,
-    title: e.title,
-    summary: e.summary ? e.summary.slice(0, 140) : null,
-    banner: e.banner,
-    startDate: e.startDate.toISOString(),
-    endDate: e.endDate.toISOString(),
-    eventType: e.eventType,
-    price: e.price,
-    currency: e.currency,
-    isOnline: e.isOnline,
-    city: e.city,
-    venueName: e.venueName,
-    status: e.status,
-    category: e.category,
-    _count: e._count,
-  }));
-
   return (
     <EventsClient
-      initialEvents={serializedEvents}
+      key={JSON.stringify([page, search, categoryId])}
+      initialEvents={data}
+      initialSearch={search}
+      initialCategory={categoryId}
       categories={categories}
-      pagination={{
-        page,
-        pageSize,
-        total,
-        totalPages: Math.ceil(total / pageSize),
-      }}
+      pagination={pagination}
     />
   );
 }
 
 export default async function EventsPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const page = Math.max(1, parseInt(params.page || "1", 10) || 1);
-  const pageSize = 12;
+  const first = (value?: string | string[]) => (Array.isArray(value) ? value[0] : value) ?? "";
+  const page = parsePage(first(params.page));
+  const search = first(params.search).trim();
+  const categoryId = first(params.categoryId);
+  const listing = <EventsData page={page} search={search} categoryId={categoryId} />;
 
-  return (
-    <Suspense fallback={<EventsLoadingSkeleton />}>
-      <EventsData page={page} pageSize={pageSize} />
-    </Suspense>
-  );
+  // Return the first banner preload with the initial HTML instead of
+  // streaming it behind the skeleton and the hydration scripts.
+  if (page === 1 && !search && !categoryId) return listing;
+  return <Suspense fallback={<EventsLoadingSkeleton />}>{listing}</Suspense>;
 }

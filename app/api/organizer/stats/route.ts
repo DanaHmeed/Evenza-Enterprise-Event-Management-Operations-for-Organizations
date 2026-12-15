@@ -12,13 +12,9 @@ export async function GET() {
     const now = new Date();
 
     const [
-      totalEvents,
-      publishedEvents,
-      draftEvents,
-      cancelledEvents,
+      eventCounts,
       upcomingEvents,
-      totalAttendees,
-      pendingAttendees,
+      registrationCounts,
       checkedInCount,
       revenueAgg,
       totalOrders,
@@ -26,13 +22,15 @@ export async function GET() {
       totalFeedbacks,
       recentEvents,
     ] = await Promise.all([
-      prisma.event.count({ where: { organizerId: userId } }),
-      prisma.event.count({ where: { organizerId: userId, status: "PUBLISHED" } }),
-      prisma.event.count({ where: { organizerId: userId, status: "DRAFT" } }),
-      prisma.event.count({ where: { organizerId: userId, status: "CANCELLED" } }),
+      prisma.event.groupBy({
+        by: ["status"], where: { organizerId: userId }, _count: { _all: true },
+      }),
       prisma.event.count({ where: { organizerId: userId, startDate: { gt: now }, status: "PUBLISHED" } }),
-      prisma.registration.count({ where: { event: { organizerId: userId }, status: "APPROVED" } }),
-      prisma.registration.count({ where: { event: { organizerId: userId }, status: "PENDING" } }),
+      prisma.registration.groupBy({
+        by: ["status"],
+        where: { event: { organizerId: userId }, status: { in: ["APPROVED", "PENDING"] } },
+        _count: { _all: true },
+      }),
       prisma.registration.count({ where: { event: { organizerId: userId }, checkedIn: true } }),
       prisma.order.aggregate({
         where: { event: { organizerId: userId }, paymentStatus: "PAID" },
@@ -62,17 +60,21 @@ export async function GET() {
       }),
     ]);
 
+    const totalEvents = eventCounts.reduce((sum, row) => sum + row._count._all, 0);
+    const events = new Map(eventCounts.map(row => [row.status, row._count._all]));
+    const registrations = new Map(registrationCounts.map(row => [row.status, row._count._all]));
+
     return NextResponse.json({
       success: true,
       data: {
         counts: {
           totalEvents,
-          publishedEvents,
-          draftEvents,
-          cancelledEvents,
+          publishedEvents: events.get("PUBLISHED") ?? 0,
+          draftEvents: events.get("DRAFT") ?? 0,
+          cancelledEvents: events.get("CANCELLED") ?? 0,
           upcomingEvents,
-          totalAttendees,
-          pendingAttendees,
+          totalAttendees: registrations.get("APPROVED") ?? 0,
+          pendingAttendees: registrations.get("PENDING") ?? 0,
           checkedInCount,
           totalRevenue: revenueAgg._sum.amount ?? 0,
           totalOrders,

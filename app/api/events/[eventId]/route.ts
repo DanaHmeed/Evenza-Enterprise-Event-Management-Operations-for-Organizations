@@ -123,8 +123,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       },
     });
 
-    revalidateTag("events", {});
-    revalidateTag("event-detail", {});
+    revalidateTag("events", { expire: 0 });
     revalidateTag("event-detail", {});
 
     return NextResponse.json({ success: true, data: updatedEvent });
@@ -171,6 +170,8 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
         },
       });
 
+      revalidateTag("events", { expire: 0 });
+      revalidateTag("event-detail", {});
       return NextResponse.json({
         success: true,
         message: "Event cancelled (has existing registrations)",
@@ -180,7 +181,7 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
 
     await prisma.event.delete({ where: { id: eventId } });
 
-    revalidateTag("events", {});
+    revalidateTag("events", { expire: 0 });
     revalidateTag("event-detail", {});
 
     return NextResponse.json({ success: true, message: "Event deleted successfully" });

@@ -1,4 +1,3 @@
-// lib/auth/require-role.ts
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import prisma from "@/lib/db/prisma";
 import { Role } from "@/lib/generated/prisma/enums";

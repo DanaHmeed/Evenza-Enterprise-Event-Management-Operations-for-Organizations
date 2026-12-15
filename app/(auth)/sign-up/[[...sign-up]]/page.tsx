@@ -5,16 +5,11 @@ import { useAuth } from "@clerk/nextjs";
 import { SignUp } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import "@/styles/auth.css";
 
 export default function SignUpPage() {
   const { isSignedIn } = useAuth();
   const router = useRouter();
   const redirecting = Boolean(isSignedIn);
-
-  useEffect(() => {
-    router.prefetch("/");
-  }, [router]);
 
   useEffect(() => {
     if (!isSignedIn) return;
@@ -32,6 +27,9 @@ export default function SignUpPage() {
         )}
 
         <SignUp
+          fallback={<div className="auth-placeholder auth-placeholder--sign-up" role="status" aria-label="Loading form">
+            <div className="auth-redirect-overlay__spinner" />
+          </div>}
           appearance={{
             variables: {
               colorPrimary: "#e85b2a",

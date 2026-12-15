@@ -509,6 +509,7 @@ export function IntelligentWorkflow() {
               alt="Evensa Intelligent Workflow"
               width={900}
               height={700}
+              sizes="(max-width: 1023px) 90vw, 480px"
               className="w-full h-auto"
             />
           </div>
@@ -680,7 +681,7 @@ function HowItWorksSection() {
           <p
             style={{
               fontSize: "16px",
-              color: "rgba(255,255,255,0.35)",
+              color: "rgba(255,255,255,0.58)",
               maxWidth: "440px",
               margin: "0 auto",
               lineHeight: 1.7,
@@ -749,7 +750,7 @@ function HowItWorksSection() {
                     "[data-num]",
                   ) as HTMLElement;
                   if (numEl) {
-                    numEl.style.color = "rgba(255,255,255,0.06)";
+                    numEl.style.color = "rgba(255,255,255,0.4)";
                     numEl.style.textShadow = "none";
                   }
                   const dotEl = e.currentTarget.querySelector(
@@ -777,7 +778,7 @@ function HowItWorksSection() {
                     style={{
                       fontSize: "70px",
                       fontWeight: 600,
-                      color: "rgba(255,255,255,0.06)",
+                      color: "rgba(255,255,255,0.4)",
                       lineHeight: 1,
                       letterSpacing: "-0.04em",
                       transition: "color 0.4s, text-shadow 0.4s",
@@ -835,7 +836,7 @@ function HowItWorksSection() {
                   <p
                     style={{
                       fontSize: "14px",
-                      color: "rgba(255,255,255,0.4)",
+                      color: "rgba(255,255,255,0.58)",
                       lineHeight: 1.7,
                       margin: "0 0 16px 0",
                       maxWidth: "480px",
@@ -885,7 +886,7 @@ function PlatformShowcaseSection() {
         "Waitlist notifications",
       ],
       image: "/images/attendee.png",
-      accent: "#3b82f6",
+      accent: "#2462ce",
       accentBg: "rgba(59,130,246,0.06)",
     },
     {
@@ -900,7 +901,7 @@ function PlatformShowcaseSection() {
         "Post-event analytics",
       ],
       image: "/images/organizer.png",
-      accent: "#f97316",
+      accent: "#be490b",
       accentBg: "rgba(249,115,22,0.06)",
     },
     {
@@ -914,7 +915,7 @@ function PlatformShowcaseSection() {
         "System settings",
       ],
       image: "/images/admin.png",
-      accent: "#8b5cf6",
+      accent: "#7344d2",
       accentBg: "rgba(139,92,246,0.06)",
     },
   ];
@@ -937,7 +938,7 @@ function PlatformShowcaseSection() {
               fontWeight: 700,
               letterSpacing: "0.25em",
               textTransform: "uppercase",
-              color: "#f97316",
+              color: "#b8490d",
               marginBottom: "16px",
             }}
           >
@@ -952,12 +953,12 @@ function PlatformShowcaseSection() {
               margin: "0 0 16px 0",
             }}
           >
-            Built for <span style={{ color: "#f97316" }}>every role</span>
+            Built for <span style={{ color: "#b8490d" }}>every role</span>
           </h2>
           <p
             style={{
               fontSize: "16px",
-              color: "#888",
+              color: "#696969",
               maxWidth: "480px",
               margin: "0 auto",
               lineHeight: 1.7,
@@ -1005,7 +1006,9 @@ function PlatformShowcaseSection() {
                 }}
                 className="sm:!h-[280px]"
               >
-                <img
+                <Image
+                  fill
+                  sizes="(max-width: 640px) 95vw, (max-width: 1024px) 46vw, (max-width: 1280px) 31vw, 400px"
                   src={role.image}
                   alt={role.title}
                   style={{
@@ -1071,7 +1074,7 @@ function PlatformShowcaseSection() {
                 <p
                   style={{
                     fontSize: "14px",
-                    color: "#888",
+                    color: "#696969",
                     lineHeight: 1.65,
                     margin: "0 0 20px 0",
                   }}
@@ -1172,7 +1175,7 @@ function EventTypesSection() {
               fontWeight: 700,
               letterSpacing: "0.25em",
               textTransform: "uppercase",
-              color: "#f97316",
+              color: "#b8490d",
               marginBottom: "16px",
             }}
           >
@@ -1188,12 +1191,12 @@ function EventTypesSection() {
             }}
           >
             One platform,{" "}
-            <span style={{ color: "#f97316" }}>endless possibilities</span>
+            <span style={{ color: "#b8490d" }}>endless possibilities</span>
           </h2>
           <p
             style={{
               fontSize: "16px",
-              color: "#888",
+              color: "#696969",
               maxWidth: "480px",
               margin: "0 auto",
               lineHeight: 1.7,
@@ -1234,7 +1237,9 @@ function EventTypesSection() {
               }}
             >
               {/* Background image */}
-              <img
+              <Image
+                fill
+                sizes="(max-width: 480px) 95vw, (max-width: 1024px) 46vw, (max-width: 1280px) 31vw, 400px"
                 src={type.image}
                 alt={type.title}
                 style={{
@@ -1473,7 +1478,7 @@ function PricingPreviewSection() {
           <p
             style={{
               fontSize: "16px",
-              color: "#999",
+              color: "#696969",
               maxWidth: "380px",
               margin: "0 auto",
               lineHeight: 1.6,
@@ -1613,7 +1618,7 @@ function PricingPreviewSection() {
                 <p
                   style={{
                     fontSize: "13px",
-                    color: "#aaa",
+                    color: "#707070",
                     lineHeight: 1.5,
                     margin: "0 0 28px 0",
                   }}
@@ -1645,7 +1650,7 @@ function PricingPreviewSection() {
                     <span
                       style={{
                         fontSize: "14px",
-                        color: "#bbb",
+                        color: "#707070",
                         fontWeight: 500,
                       }}
                     >
@@ -1873,7 +1878,7 @@ function FAQSection() {
           <p
             style={{
               fontSize: "15px",
-              color: "#999",
+              color: "#696969",
               lineHeight: 1.6,
               margin: 0,
             }}
@@ -2213,7 +2218,7 @@ const scaleIn = {
                   fontWeight: 600,
                   fontFamily: "Quicksand",
                   color: "#fff",
-                  background: "#ea580c",
+                  background: "#c44a0b",
                   borderRadius: "6px",
                   textDecoration: "none",
                   transition: "all 0.25s ease",

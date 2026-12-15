@@ -6,13 +6,6 @@ import { useRouter } from "next/navigation";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import { Loader2 } from "lucide-react";
 import { useRoleCheck } from "@/hooks/use-dashboard";
-import { Rubik } from "next/font/google";
-
-const rubik = Rubik({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-rubik", 
-});
 
 export default function DashboardLayout({
   children,
@@ -54,7 +47,7 @@ export default function DashboardLayout({
   if (!isAuthorized) return null;
 
   return (
-    <div className={`${rubik.className} flex flex-col lg:flex-row h-dvh bg-gray-50 overflow-hidden`}>
+    <div className="flex flex-col lg:flex-row h-dvh bg-gray-50 overflow-hidden">
       <DashboardSidebar />
       <main className="min-w-0 flex-1 overflow-y-auto">
         <div className="workspace-content px-3 pt-3 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 pb-24 max-w-[1400px]">{children}</div>

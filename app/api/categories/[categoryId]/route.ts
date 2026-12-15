@@ -1,6 +1,7 @@
 // app/api/categories/[categoryId]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
+import { revalidateTag } from "next/cache";
 import prisma from "@/lib/db/prisma";
 
 // GET single category
@@ -63,6 +64,7 @@ export async function PATCH(
       where: { id: categoryId },
       data: updateData,
     });
+    revalidateTag("categories", { expire: 0 });
 
     return NextResponse.json({ success: true, data: category });
   } catch (error) {
@@ -100,6 +102,7 @@ export async function DELETE(
     });
 
     await prisma.category.delete({ where: { id: categoryId } });
+    revalidateTag("categories", { expire: 0 });
 
     return NextResponse.json({ success: true, message: "Category deleted" });
   } catch (error) {

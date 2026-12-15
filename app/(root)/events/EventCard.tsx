@@ -3,67 +3,29 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, MapPin, Globe, ArrowUpRight } from "lucide-react";
 
-interface EventCardProps {
-  event: {
-    id: string;
-    slug?: string;
-    title: string;
-    summary?: string | null;
-    banner?: string | null;
-    startDate: string;
-    endDate: string;
-    eventType: "FREE" | "PAID";
-    price?: number | null;
-    currency?: string | null;
-    isOnline: boolean;
-    city?: string | null;
-    venueName?: string | null;
-    status: string;
-    category?: {
-      name: string;
-      color?: string | null;
-    } | null;
-    _count?: {
-      registrations: number;
-    };
-  };
-}
+import { memo } from "react";
+import type { EventCardData } from "@/lib/db/event-cards";
 
-const formatDate = (dateStr: string) => {
-  const d = new Date(dateStr);
-  return {
-    month: d.toLocaleDateString("en-US", { month: "short" }).toUpperCase(),
-    day: d.getDate(),
-  };
-};
+const month = new Intl.DateTimeFormat("en-US", { month: "short" });
+const fullDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "long", month: "long", day: "numeric",
+});
+const time = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric", minute: "2-digit", hour12: true,
+});
 
-const formatFullDate = (dateStr: string) =>
-  new Date(dateStr).toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-
-const formatTime = (dateStr: string) =>
-  new Date(dateStr).toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-export default function EventCard({ event }: EventCardProps) {
+function EventCard({ event, leading }: { event: EventCardData; leading: boolean }) {
   const now = new Date();
   const locationLabel = event.isOnline ? "Online" : event.city || event.venueName || "TBA";
   const isPast = new Date(event.endDate) < now;
   const isCancelled = event.status === "CANCELLED";
-  const dateInfo = formatDate(event.startDate);
+  const start = new Date(event.startDate);
   const isDimmed = isPast || isCancelled;
 
   return (
     <Link
       href={`/events/${event.id}`}
       className="group relative flex flex-col"
-      style={{ opacity: isDimmed ? 0.55 : 1 }}
       prefetch={false}
     >
       <div
@@ -75,9 +37,10 @@ export default function EventCard({ event }: EventCardProps) {
             src={event.banner}
             alt={event.title}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            sizes="(min-width: 1400px) 302px, (min-width: 1312px) calc(25vw - 48px), (min-width: 1000px) calc((100vw - 160px) / 3), (min-width: 658px) calc(45vw - 16px), 90vw"
+            style={{ opacity: isDimmed ? 0.55 : 1 }}
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            loading="lazy"
+            preload={leading}
           />
         ) : (
           <div
@@ -104,7 +67,7 @@ export default function EventCard({ event }: EventCardProps) {
           <div
             className="absolute inset-0 flex items-center justify-center"
             style={{
-              background: "rgba(0,0,0,0.45)",
+              background: "rgba(0,0,0,0.58)",
               backdropFilter: "blur(1px)",
             }}
           >
@@ -140,10 +103,10 @@ export default function EventCard({ event }: EventCardProps) {
               fontWeight: 600,
               lineHeight: 1,
               letterSpacing: "0.08em",
-              color: "#e63946",
+              color: "#ca2b39",
             }}
           >
-            {dateInfo.month}
+            {month.format(start).toUpperCase()}
           </span>
           <span
             style={{
@@ -154,7 +117,7 @@ export default function EventCard({ event }: EventCardProps) {
               fontFamily: "'Georgia', serif",
             }}
           >
-            {dateInfo.day}
+            {start.getDate()}
           </span>
         </div>
 
@@ -183,7 +146,7 @@ export default function EventCard({ event }: EventCardProps) {
                   fontWeight: 500,
                   textTransform: "uppercase",
                   letterSpacing: "0.1em",
-                  color: "#e63946",
+                  color: "#ca2b39",
                 }}
               >
                 {event.category.name}
@@ -204,7 +167,7 @@ export default function EventCard({ event }: EventCardProps) {
           </span>
         </div>
 
-        <h3
+        <h2
           className="line-clamp-2 transition-opacity duration-200 group-hover:opacity-65"
           style={{
             fontSize: "15px",
@@ -216,7 +179,7 @@ export default function EventCard({ event }: EventCardProps) {
           }}
         >
           {event.title}
-        </h3>
+        </h2>
 
         {event.summary && (
           <p
@@ -224,7 +187,7 @@ export default function EventCard({ event }: EventCardProps) {
             style={{
               fontSize: "13px",
               lineHeight: 1.55,
-              color: "#777",
+              color: "#707070",
               margin: "0 0 12px 0",
             }}
           >
@@ -239,7 +202,7 @@ export default function EventCard({ event }: EventCardProps) {
               style={{ width: "14px", height: "14px", color: "#aaa" }}
             />
             <span style={{ fontSize: "12px", color: "#666" }}>
-              {formatFullDate(event.startDate)}, {formatTime(event.startDate)}
+              {fullDate.format(start)}, {time.format(start)}
             </span>
           </div>
           <div className="flex items-center" style={{ gap: "8px" }}>
@@ -263,3 +226,4 @@ export default function EventCard({ event }: EventCardProps) {
     </Link>
   );
 }
+export default memo(EventCard);

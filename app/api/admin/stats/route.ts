@@ -10,56 +10,57 @@ export async function GET() {
 
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const [
-  totalUsers,
-  totalOrganizers,
-  newUsersThisMonth,
-  eventsByStatus,
-  registrationsByStatus,
-  totalTickets,
-  totalOrders,
-  revenueAgg,
-  pendingFeedbacks,
-  totalFeedbacks,
-  unreadMessages,
-  recentUsers,
-  recentEvents,
-  recentOrders,
-] = await Promise.all([
-  prisma.user.count(),
-  prisma.user.count({ where: { role: "ORGANIZER" } }),
-  prisma.user.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
-  prisma.event.groupBy({ by: ["status"], _count: { _all: true } }),
-  prisma.registration.groupBy({ by: ["status"], _count: { _all: true } }),
-  prisma.ticket.count(),
-  prisma.order.count(),
-  prisma.order.aggregate({ where: { paymentStatus: "PAID" }, _sum: { amount: true } }),
-  prisma.feedback.count({ where: { status: "PENDING" } }),
-  prisma.feedback.count(),
-  prisma.contactMessage.count({ where: { isRead: false } }),
-  prisma.user.findMany({
-    take: 5, orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, email: true, avatar: true, role: true, createdAt: true },
-  }),
-  prisma.event.findMany({
-    take: 5, orderBy: { createdAt: "desc" },
-    select: {
-      id: true, title: true, status: true, startDate: true,
-      eventType: true, price: true,
-      organizer: { select: { name: true } },
-      _count: { select: { registrations: true } },
-    },
-  }),
-  prisma.order.findMany({
-    take: 5, orderBy: { createdAt: "desc" },
-    select: {
-      id: true, amount: true, currency: true,
-      paymentStatus: true, paymentMethod: true, createdAt: true,
-      user: { select: { name: true } },
-      event: { select: { title: true } },
-    },
-  }),
-]);
+      usersByRole,
+      newUsersThisMonth,
+      eventsByStatus,
+      registrationsByStatus,
+      totalTickets,
+      totalOrders,
+      revenueAgg,
+      feedbackByStatus,
+      unreadMessages,
+      recentUsers,
+      recentEvents,
+      recentOrders,
+    ] = await Promise.all([
+      prisma.user.groupBy({ by: ["role"], _count: { _all: true } }),
+      prisma.user.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
+      prisma.event.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.registration.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.ticket.count(),
+      prisma.order.count(),
+      prisma.order.aggregate({ where: { paymentStatus: "PAID" }, _sum: { amount: true } }),
+      prisma.feedback.groupBy({ by: ["status"], _count: { _all: true } }),
+      prisma.contactMessage.count({ where: { isRead: false } }),
+      prisma.user.findMany({
+        take: 5, orderBy: { createdAt: "desc" },
+        select: { id: true, name: true, email: true, avatar: true, role: true, createdAt: true },
+      }),
+      prisma.event.findMany({
+        take: 5, orderBy: { createdAt: "desc" },
+        select: {
+          id: true, title: true, status: true, startDate: true,
+          eventType: true, price: true,
+          organizer: { select: { name: true } },
+          _count: { select: { registrations: true } },
+        },
+      }),
+      prisma.order.findMany({
+        take: 5, orderBy: { createdAt: "desc" },
+        select: {
+          id: true, amount: true, currency: true,
+          paymentStatus: true, paymentMethod: true, createdAt: true,
+          user: { select: { name: true } },
+          event: { select: { title: true } },
+        },
+      }),
+    ]);
     // ── Unpack groupBy results ────────────────────────────────────
+    const totalUsers = usersByRole.reduce((sum, row) => sum + row._count._all, 0);
+    const totalOrganizers = usersByRole.find(row => row.role === "ORGANIZER")?._count._all ?? 0;
+    const totalFeedbacks = feedbackByStatus.reduce((sum, row) => sum + row._count._all, 0);
+    const pendingFeedbacks = feedbackByStatus.find(row => row.status === "PENDING")?._count._all ?? 0;
+
     const eventCount = (status: string) =>
       eventsByStatus.find((r) => r.status === status)?._count._all ?? 0;
 

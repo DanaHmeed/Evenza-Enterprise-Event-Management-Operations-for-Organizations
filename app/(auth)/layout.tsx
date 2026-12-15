@@ -21,6 +21,7 @@ export default function AuthLayout({
       />
 
       <Link
+        prefetch={false}
         href="/"
         className="auth-back-link relative self-start ms-3 mt-3 sm:ms-6 sm:mt-6 min-h-11 z-20 flex items-center gap-2 px-4 py-2 text-sm font-medium transition-all duration-200"
       >

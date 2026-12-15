@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Html5Qrcode } from "html5-qrcode";
+import type { Html5Qrcode } from "html5-qrcode";
 import {
   ScanLine,
   CheckCircle2,
@@ -39,10 +39,12 @@ export default function ScannerPage() {
   const [scanState, setScanState] = useState<ScanState>("idle");
   const [result, setResult] = useState<ValidateResult | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const scanGeneration = useRef(0);
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const isProcessingRef = useRef(false);
 
   const stopScanner = useCallback(async () => {
+    scanGeneration.current++;
     if (scannerRef.current) {
       try {
         await scannerRef.current.stop();
@@ -94,14 +96,18 @@ export default function ScannerPage() {
   }, [stopScanner]);
 
   const startScanner = useCallback(async () => {
+    const generation = ++scanGeneration.current;
     setCameraError(null);
     setScanState("scanning");
     setResult(null);
     isProcessingRef.current = false;
 
-    await new Promise((r) => setTimeout(r, 100));
-
     try {
+      const [{ Html5Qrcode }] = await Promise.all([
+        import("html5-qrcode"),
+        new Promise((resolve) => setTimeout(resolve, 100)),
+      ]);
+      if (generation !== scanGeneration.current || !document.getElementById(SCANNER_ID)) return;
       const scanner = new Html5Qrcode(SCANNER_ID);
       scannerRef.current = scanner;
 
@@ -112,6 +118,7 @@ export default function ScannerPage() {
         () => {}
       );
     } catch (err) {
+      if (generation !== scanGeneration.current) return;
       const msg = err instanceof Error ? err.message : String(err);
       setCameraError(
         msg.toLowerCase().includes("permission")

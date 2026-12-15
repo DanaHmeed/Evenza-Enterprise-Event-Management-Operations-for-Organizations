@@ -1,5 +1,4 @@
 // app/(root)/privacy/page.tsx
-"use client";
 
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -112,14 +111,10 @@ export default function PrivacyPolicyPage() {
 
         {/* Footer link */}
         <div style={{ marginTop: "48px", paddingTop: "24px", borderTop: `1px solid ${t.borderLight}`, display: "flex", gap: "24px", fontFamily: t.sans, fontSize: "13px" }}>
-          <Link href="/terms" style={{ color: t.textMuted, textDecoration: "none" }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = t.accent)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = t.textMuted)}>
+          <Link href="/terms" style={{ color: t.textMuted, textDecoration: "none" }} className="hover:!text-[#ea580c]">
             Terms of Service
           </Link>
-          <Link href="/contact" style={{ color: t.textMuted, textDecoration: "none" }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = t.accent)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = t.textMuted)}>
+          <Link href="/contact" style={{ color: t.textMuted, textDecoration: "none" }} className="hover:!text-[#ea580c]">
             Contact Us
           </Link>
         </div>

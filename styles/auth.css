@@ -145,3 +145,16 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Only reserve space while Clerk loads. The mounted form sizes itself. */
+.auth-placeholder {
+  display: grid;
+  place-items: center;
+  block-size: 32rem;
+}
+.auth-placeholder--sign-up { block-size: 43rem; }
+@media (max-width: 520px) {
+  .auth-placeholder--sign-in { block-size: 36rem; }
+  .auth-placeholder--sign-up { block-size: 52rem; }
+}
+.auth-shell .cl-footerActionLink { color: #ab3f1b; }

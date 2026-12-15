@@ -5,35 +5,11 @@ import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { Search, Loader2, X } from "lucide-react";
 import EventCard from "@/app/(root)/events/EventCard";
 
+import type { EventCardData } from "@/lib/db/event-cards";
+
 interface Category {
   id: string;
   name: string;
-  slug: string;
-  color?: string | null;
-}
-
-interface Event {
-  id: string;
-  slug?: string;
-  title: string;
-  banner?: string | null;
-  summary?: string | null;
-  startDate: string;
-  endDate: string;
-  eventType: "FREE" | "PAID";
-  price?: number | null;
-  currency?: string | null;
-  isOnline: boolean;
-  city?: string | null;
-  venueName?: string | null;
-  status: string;
-  category?: {
-    name: string;
-    color?: string | null;
-  } | null;
-  _count?: {
-    registrations: number;
-  };
 }
 
 interface Pagination {
@@ -44,28 +20,45 @@ interface Pagination {
 }
 
 interface EventsClientProps {
-  initialEvents: Event[];
+  initialSearch: string;
+  initialCategory: string;
+  initialEvents: EventCardData[];
   categories: Category[];
   pagination: Pagination;
 }
 
 export default function EventsClient({
+  initialSearch,
+  initialCategory,
   initialEvents,
   categories,
   pagination: initialPagination,
 }: EventsClientProps) {
-  const [events, setEvents] = useState<Event[]>(initialEvents);
+  const [events, setEvents] = useState(initialEvents);
   const [pagination, setPagination] = useState<Pagination>(initialPagination);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [isSearching, setIsSearching] = useState(false);
+  const [pending, setPending] = useState<"search" | "more" | null>(null);
+  const loadingMore = pending === "more";
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeSearch, setActiveSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [activeSearch, setActiveSearch] = useState(initialSearch);
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchFocused, setSearchFocused] = useState(false);
 
   const abortRef = useRef<AbortController | null>(null);
-  const cacheRef = useRef<Map<string, { data: Event[]; pagination: Pagination }>>(new Map());
+  const cacheRef = useRef(new Map<string, {
+    data: EventCardData[];
+    pagination: Pagination;
+    expires: number;
+  }>());
+
+  useEffect(() => {
+    if (initialPagination.page === 1) {
+      cacheRef.current.set(JSON.stringify([initialSearch, initialCategory]), {
+        data: initialEvents, pagination: initialPagination, expires: Date.now() + 30_000,
+      });
+    }
+    return () => abortRef.current?.abort();
+  }, [initialCategory, initialEvents, initialPagination, initialSearch]);
 
   const updateURL = useCallback((search: string, category: string) => {
     const urlParams = new URLSearchParams();
@@ -77,23 +70,25 @@ export default function EventsClient({
 
   const fetchEvents = useCallback(
     async (search: string, category: string, page: number = 1, append: boolean = false) => {
-      const cacheKey = `${search}-${category}-${page}`;
+      abortRef.current?.abort();
+      const cacheKey = JSON.stringify([search, category]);
 
       const cached = cacheRef.current.get(cacheKey);
-      if (cached && !append) {
+      if (!append && cached && cached.expires > Date.now()) {
+        setPending(null);
         setEvents(cached.data);
         setPagination(cached.pagination);
         updateURL(search, category);
         return;
       }
 
-      abortRef.current?.abort();
+      setPending(append ? "more" : "search");
       const controller = new AbortController();
       abortRef.current = controller;
 
       const params = new URLSearchParams();
       params.set("page", page.toString());
-      params.set("pageSize", "12");
+      params.set("view", "cards");
       if (search) params.set("search", search);
       if (category) params.set("categoryId", category);
 
@@ -106,13 +101,17 @@ export default function EventsClient({
 
         const data = await res.json();
 
-        const newEvents = data.data as Event[];
+        if (controller.signal.aborted) return;
+        const newEvents = data.data as EventCardData[];
         const newPagination = data.pagination as Pagination;
 
-        cacheRef.current.set(cacheKey, {
-          data: newEvents,
-          pagination: newPagination,
-        });
+        if (!append) {
+          cacheRef.current.set(cacheKey, {
+            expires: Date.now() + 30_000,
+            data: newEvents,
+            pagination: newPagination,
+          });
+        }
 
         if (cacheRef.current.size > 20) {
           const firstKey = cacheRef.current.keys().next().value;
@@ -125,18 +124,19 @@ export default function EventsClient({
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         console.error("Failed to fetch events:", err);
+      } finally {
+        if (!controller.signal.aborted) setPending(null);
       }
     },
     [updateURL]
   );
 
   useEffect(() => {
-    if (searchQuery === activeSearch) return;
+    if (searchQuery.trim() === activeSearch) return;
 
     const timer = setTimeout(() => {
-      setIsSearching(true);
-      setActiveSearch(searchQuery);
-      fetchEvents(searchQuery, selectedCategory).finally(() => setIsSearching(false));
+      setActiveSearch(searchQuery.trim());
+      fetchEvents(searchQuery.trim(), selectedCategory);
     }, 300);
 
     return () => clearTimeout(timer);
@@ -145,18 +145,16 @@ export default function EventsClient({
   const handleCategoryChange = useCallback(
     (catId: string) => {
       const next = selectedCategory === catId ? "" : catId;
+      if (next === selectedCategory && pagination.page === 1) return;
       setSelectedCategory(next);
-      setIsSearching(true);
-      fetchEvents(activeSearch, next).finally(() => setIsSearching(false));
+      fetchEvents(activeSearch, next);
     },
-    [selectedCategory, activeSearch, fetchEvents]
+    [selectedCategory, activeSearch, pagination.page, fetchEvents]
   );
 
   const handleShowMore = useCallback(async () => {
     if (pagination.page >= pagination.totalPages || loadingMore) return;
-    setLoadingMore(true);
     await fetchEvents(activeSearch, selectedCategory, pagination.page + 1, true);
-    setLoadingMore(false);
   }, [pagination, activeSearch, selectedCategory, loadingMore, fetchEvents]);
 
   const clearSearch = useCallback(() => {
@@ -174,19 +172,19 @@ export default function EventsClient({
     setSearchQuery("");
     setActiveSearch("");
     setSelectedCategory("");
-    cacheRef.current.clear();
     fetchEvents("", "");
   }, [fetchEvents]);
 
   const hasMore = pagination.page < pagination.totalPages;
   const hasFilters = !!(activeSearch || selectedCategory);
-  const isLoading = isSearching;
+  const isLoading = pending === "search";
 
   const categoryButtons = useMemo(
     () =>
       categories.map((cat) => (
         <button
           key={cat.id}
+          aria-pressed={selectedCategory === cat.id}
           onClick={() => handleCategoryChange(cat.id)}
           style={{
             padding: "8px 18px",
@@ -244,7 +242,7 @@ export default function EventsClient({
                 fontWeight: 600,
                 textTransform: "uppercase",
                 letterSpacing: "0.2em",
-                color: "#e63946",
+                color: "#ca2b39",
               }}
             >
               Events
@@ -269,7 +267,7 @@ export default function EventsClient({
           <p
             style={{
               fontSize: "16px",
-              color: "#888",
+              color: "#707070",
               maxWidth: "480px",
               lineHeight: 1.6,
               margin: 0,
@@ -285,6 +283,7 @@ export default function EventsClient({
             <div className="relative" style={{ maxWidth: "420px", width: "100%" }}>
               <input
                 type="text"
+                aria-label="Search events"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
@@ -330,6 +329,7 @@ export default function EventsClient({
 
             <div className="flex flex-wrap items-center" style={{ gap: "6px" }}>
               <button
+                aria-pressed={!selectedCategory}
                 onClick={() => handleCategoryChange("")}
                 style={{
                   padding: "8px 18px",
@@ -364,7 +364,7 @@ export default function EventsClient({
             className="flex items-center flex-wrap"
             style={{ gap: "12px", marginBottom: "32px" }}
           >
-            <span style={{ fontSize: "13px", color: "#999" }}>
+            <span style={{ fontSize: "13px", color: "#707070" }}>
               {pagination.total} result{pagination.total !== 1 ? "s" : ""}
             </span>
 
@@ -383,6 +383,7 @@ export default function EventsClient({
               >
                 &ldquo;{activeSearch}&rdquo;
                 <button
+                  aria-label="Clear search"
                   onClick={clearSearch}
                   style={{
                     display: "flex",
@@ -392,7 +393,7 @@ export default function EventsClient({
                     padding: 0,
                   }}
                 >
-                  <X style={{ width: "12px", height: "12px", color: "#999" }} />
+                  <X style={{ width: "12px", height: "12px", color: "#707070" }} />
                 </button>
               </span>
             )}
@@ -412,6 +413,7 @@ export default function EventsClient({
               >
                 {categories.find((c) => c.id === selectedCategory)?.name}
                 <button
+                  aria-label="Clear category"
                   onClick={clearCategory}
                   style={{
                     display: "flex",
@@ -421,7 +423,7 @@ export default function EventsClient({
                     padding: 0,
                   }}
                 >
-                  <X style={{ width: "12px", height: "12px", color: "#999" }} />
+                  <X style={{ width: "12px", height: "12px", color: "#707070" }} />
                 </button>
               </span>
             )}
@@ -445,7 +447,7 @@ export default function EventsClient({
               <Search style={{ width: "18px", height: "18px", color: "#bbb" }} />
             </div>
 
-            <h3
+            <h2
               style={{
                 fontFamily: "'Playfair Display', Georgia, serif",
                 fontSize: "20px",
@@ -455,12 +457,12 @@ export default function EventsClient({
               }}
             >
               No events found
-            </h3>
+            </h2>
 
             <p
               style={{
                 fontSize: "14px",
-                color: "#999",
+                color: "#707070",
                 maxWidth: "320px",
                 margin: "0 auto 24px",
               }}
@@ -498,8 +500,8 @@ export default function EventsClient({
                 gap: "48px 32px",
               }}
             >
-              {events.map((event) => (
-                <EventCard key={event.id} event={event} />
+              {events.map((event, index) => (
+                <EventCard key={event.id} event={event} leading={index === 0} />
               ))}
             </div>
 
@@ -507,7 +509,7 @@ export default function EventsClient({
               <div style={{ textAlign: "center", marginTop: "56px" }}>
                 <button
                   onClick={handleShowMore}
-                  disabled={loadingMore}
+                  disabled={pending !== null || searchQuery.trim() !== activeSearch}
                   style={{
                     padding: "12px 40px",
                     fontSize: "13px",

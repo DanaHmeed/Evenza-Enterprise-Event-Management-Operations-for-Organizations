@@ -143,7 +143,7 @@ export default function ScannerPage() {
       <div style={{
         position: "sticky", top: 0, zIndex: 50,
         background: "#fff", borderBottom: `1px solid ${t.borderLight}`,
-        padding: "0 24px", height: 52,
+        padding: "6px clamp(8px, 2vw, 24px)", minHeight: 52, flexWrap: "wrap", gap: 8,
         display: "flex", alignItems: "center",
         boxShadow: "0 1px 0 rgba(0,0,0,0.04)",
       }}>
@@ -388,7 +388,7 @@ export default function ScannerPage() {
                 </div>
 
                 {/* Ticket + Check-in grid */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 8 }}>
                   <div style={{
                     padding: "10px 14px",
                     background: t.bg,

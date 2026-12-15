@@ -445,7 +445,7 @@ export default function AboutPage() {
             margin: "0 auto",
             borderTop: "1px solid rgba(255,255,255,0.07)",
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 125px), 1fr))",
           }}
         >
           {stats.map((s, i) => (

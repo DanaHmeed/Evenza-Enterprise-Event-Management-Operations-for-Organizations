@@ -88,10 +88,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div
-      className={rubik.className}
+      className={`${rubik.className} flex-col lg:flex-row text-white`}
       style={{
         display:  "flex",
-        height:   "100vh",
+        height:   "100dvh",
         overflow: "hidden",
         /* Layered atmospheric dark — red-tinted radial glows */
         background: `
@@ -106,6 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <main
         style={{
           flex:      1,
+          minWidth: 0,
           overflowY: "auto",
           /* Subtle dot grid for depth */
           backgroundImage: "radial-gradient(rgba(255,255,255,0.022) 1px, transparent 1px)",
@@ -114,7 +115,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           scrollbarColor:  "rgba(255,255,255,0.07) transparent",
         }}
       >
-        <div style={{ padding: "32px 28px", maxWidth: "1400px" }}>
+        <div className="workspace-content max-w-[1400px] px-4 pt-5 pb-24 sm:px-7 sm:pt-8">
           {children}
         </div>
       </main>

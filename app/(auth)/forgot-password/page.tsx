@@ -45,8 +45,9 @@ const t = {
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
-  padding: "13px 14px 13px 42px",
-  fontSize: "14px",
+  padding: "13px 14px",
+  paddingInlineStart: "42px",
+  fontSize: "16px",
   fontFamily: "Quicksand",
   color: t.text,
   background: t.inputBg,
@@ -236,6 +237,8 @@ export default function ForgotPasswordPage() {
         style={{
           width: "100%",
           maxWidth: "400px",
+          minWidth: 0,
+          overflowWrap: "anywhere",
           margin: "0 auto",
           fontFamily: t.sans,
         }}
@@ -364,7 +367,7 @@ export default function ForgotPasswordPage() {
                       display: "flex",
                       alignItems: "center",
                       gap: "5px",
-                      padding: "5px 12px",
+                      padding: "5px clamp(4px, 2vw, 12px)",
                       borderRadius: "20px",
                       fontSize: "11px",
                       fontWeight: 600,
@@ -447,7 +450,7 @@ export default function ForgotPasswordPage() {
                   size={15}
                   style={{
                     position: "absolute",
-                    left: "14px",
+                    insetInlineStart: "14px",
                     top: "50%",
                     transform: "translateY(-50%)",
                     color: t.textFaint,
@@ -544,14 +547,14 @@ export default function ForgotPasswordPage() {
                 autoFocus
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                placeholder="Enter 6-digit code"
+                placeholder="6-digit code"
                 value={code}
                 onChange={(e) =>
                   setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
                 }
                 style={{
                   ...inputStyle,
-                  paddingLeft: "14px",
+                  paddingInlineStart: "14px",
                   textAlign: "center",
                   fontSize: "18px",
                   letterSpacing: "0.3em",
@@ -640,7 +643,7 @@ export default function ForgotPasswordPage() {
                   size={15}
                   style={{
                     position: "absolute",
-                    left: "14px",
+                    insetInlineStart: "14px",
                     top: "50%",
                     transform: "translateY(-50%)",
                     color: t.textFaint,
@@ -680,7 +683,7 @@ export default function ForgotPasswordPage() {
                   size={15}
                   style={{
                     position: "absolute",
-                    left: "14px",
+                    insetInlineStart: "14px",
                     top: "50%",
                     transform: "translateY(-50%)",
                     color: t.textFaint,

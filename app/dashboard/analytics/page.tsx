@@ -110,7 +110,7 @@ export default function OrganizerAnalyticsPage() {
       <div style={{
         position: "sticky", top: 0, zIndex: 50,
         background: "#fff", borderBottom: `1px solid ${t.borderLight}`,
-        padding: "0 24px", height: 52,
+        padding: "6px clamp(8px, 2vw, 24px)", minHeight: 52, flexWrap: "wrap", gap: 8,
         display: "flex", alignItems: "center",
         boxShadow: "0 1px 0 rgba(0,0,0,0.04)",
       }}>
@@ -124,7 +124,7 @@ export default function OrganizerAnalyticsPage() {
       </div>
 
       {/* ── Body ── */}
-      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 24px 60px" }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px clamp(0px, 5vw - 20px, 24px) 60px" }}>
 
         {/* Heading */}
         <div style={{ marginBottom: 24 }}>
@@ -237,7 +237,7 @@ export default function OrganizerAnalyticsPage() {
                 <p style={{ fontSize: 13, color: t.textFaint, margin: 0 }}>No events yet.</p>
               </div>
             ) : (
-              <div style={card}>
+              <div className="data-table" style={card}>
                 {/* Header */}
                 <div style={{
                   display: "grid",

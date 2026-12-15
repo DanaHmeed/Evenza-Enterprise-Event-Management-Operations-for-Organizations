@@ -105,13 +105,13 @@ export default function AdminUsersPage() {
       {/* Filters */}
       <div style={{ display: "flex", gap: "12px", marginBottom: "20px", flexWrap: "wrap" }}>
         <div style={{ position: "relative", flex: "1 1 280px", maxWidth: "320px" }}>
-          <Search style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", width: "14px", height: "14px", color: t.text }} />
+          <Search style={{ position: "absolute", insetInlineStart: "12px", top: "50%", transform: "translateY(-50%)", width: "14px", height: "14px", color: t.text }} />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name or email..."
-            style={{ width: "100%", padding: "9px 14px 9px 34px", fontSize: "13px",  border: `1px solid ${t.border}`, borderRadius: "4px", outline: "none", color: t.text, background: t.surface }}
+            style={{ width: "100%", padding: "9px 14px", paddingInlineStart: 34, fontSize: "13px",  border: `1px solid ${t.border}`, borderRadius: "4px", outline: "none", color: t.text, background: t.surface }}
           />
         </div>
         <div style={{ display: "flex", gap: "4px" }}>
@@ -135,10 +135,10 @@ export default function AdminUsersPage() {
       {loading ? <AdminLoading /> : users.length === 0 ? (
         <AdminEmpty icon={<Users style={{ width: "32px", height: "32px" }} />} message="No users found." />
       ) : (
-        <div style={{ background: t.surface, border: `1px solid ${t.borderLight}`, borderRadius: "4px" }}>
+        <div className="data-table" style={{ background: t.surface, border: `1px solid ${t.borderLight}`, borderRadius: "4px" }}>
           {/* Table header */}
           <div
-            className="hidden md:grid"
+            className="grid"
             style={{ gridTemplateColumns: "3fr 1fr 1fr 1fr 80px", gap: "8px", padding: "10px 20px", background: t.borderLight, fontSize: "10px", fontWeight: 600, textTransform: "uppercase" as const, letterSpacing: "0.08em", color: t.textSecondary }}
           >
             <span>User</span><span>Role</span><span>Status</span><span>Joined</span><span style={{ textAlign: "right" }}>Actions</span>
@@ -148,7 +148,6 @@ export default function AdminUsersPage() {
             <div
               key={u.id}
               style={{ display: "grid", gridTemplateColumns: "3fr 1fr 1fr 1fr 80px", gap: "8px", padding: "12px 20px", alignItems: "center", borderTop: i > 0 ? `1px solid ${t.borderLight}` : "none", transition: "background 0.1s" }}
-              className="grid-cols-1 md:grid-cols-none"
               onMouseEnter={(e) => (e.currentTarget.style.background = t.surfaceHover)}
               onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
             >
@@ -186,7 +185,7 @@ export default function AdminUsersPage() {
                   {menuId === u.id && (
                     <>
                       <div style={{ position: "fixed", inset: 0, zIndex: 10 }} onClick={() => setMenuId(null)} />
-                      <div style={{ position: "absolute", right: 0, top: "100%", marginTop: "4px", width: "180px", background: t.surface, border: `1px solid ${t.border}`, borderRadius: "4px", boxShadow: "0 4px 16px rgba(0,0,0,0.08)", zIndex: 20, padding: "4px 0"}}>
+                      <div style={{ position: "absolute", insetInlineEnd: 0, top: "100%", marginTop: "4px", width: "180px", background: t.surface, border: `1px solid ${t.border}`, borderRadius: "4px", boxShadow: "0 4px 16px rgba(0,0,0,0.08)", zIndex: 20, padding: "4px 0"}}>
                         <p style={{ padding: "6px 12px", fontSize: "10px", fontWeight: 600, color: t.text, textTransform: "uppercase", letterSpacing: "0.08em" }}>Change Role</p>
                         {(["USER", "ORGANIZER", "ADMIN"] as const).filter((r) => r !== u.role).map((role) => (
                           <button

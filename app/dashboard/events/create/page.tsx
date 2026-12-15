@@ -325,7 +325,7 @@ export default function CreateEventPage() {
         <div style={{
           position: "sticky", top: 0, zIndex: 50,
           background: "#fff", borderBottom: `1px solid ${t.borderLight}`,
-          padding: "0 24px", height: 52,
+          padding: "6px clamp(8px, 2vw, 24px)", minHeight: 52, flexWrap: "wrap", gap: 8,
           display: "flex", alignItems: "center", justifyContent: "space-between",
           boxShadow: "0 1px 0 rgba(0,0,0,0.04)",
         }}>
@@ -379,8 +379,8 @@ export default function CreateEventPage() {
 
         {/* ── Two-column layout ── */}
         <div style={{
-          maxWidth: 1240, margin: "0 auto", padding: "28px 24px 60px",
-          display: "grid", gridTemplateColumns: "1fr 340px", gap: 20, alignItems: "start",
+          maxWidth: 1240, margin: "0 auto", padding: "28px clamp(0px, 5vw - 20px, 24px) 60px",
+          display: "grid", gridTemplateColumns: "var(--editor-columns)", gap: 20, alignItems: "start",
         }}>
 
           {/* ════ LEFT COLUMN ════════════════════════════════════════════ */}
@@ -442,7 +442,7 @@ export default function CreateEventPage() {
                 </span>
               </SectionLabel>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 14 }}>
                 <Field label="Start *" error={errors.startDate}>
                   <input
                     type="datetime-local"
@@ -461,7 +461,7 @@ export default function CreateEventPage() {
                 </Field>
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 14, marginTop: 14 }}>
                 <Field label="Registration Deadline *" error={errors.registrationDeadline}>
                   <input
                     type="datetime-local"
@@ -547,7 +547,7 @@ export default function CreateEventPage() {
                       style={inp()}
                     />
                   </Field>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 14 }}>
                     <Field label="City *" error={errors.city}>
                       <input
                         type="text"
@@ -583,11 +583,11 @@ export default function CreateEventPage() {
               </div>
 
               {form.eventType === "PAID" && (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 14 }}>
                   <Field label="Ticket Price *" error={errors.price}>
                     <div style={{ position: "relative" }}>
                       <span style={{
-                        position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
+                        position: "absolute", insetInlineStart: 12, top: "50%", transform: "translateY(-50%)",
                         color: t.textFaint, fontSize: 13, pointerEvents: "none",
                       }}>$</span>
                       <input
@@ -619,7 +619,7 @@ export default function CreateEventPage() {
           {/* end left column */}
 
           {/* ════ RIGHT SIDEBAR ══════════════════════════════════════════ */}
-          <div style={{ position: "sticky", top: 68, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div className="editor-sidebar" style={{ top: 68, display: "flex", flexDirection: "column", gap: 14 }}>
 
             {/* Cover Image */}
             <div style={card}>

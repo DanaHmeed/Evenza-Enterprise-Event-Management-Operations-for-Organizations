@@ -287,7 +287,7 @@ export default function DashboardPage() {
 
   // ────────────────────────────────────────────────────────────────────────────
   return (
-      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 24px 60px" }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px clamp(0px, 5vw - 20px, 24px) 60px" }}>
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div style={{
@@ -328,7 +328,7 @@ export default function DashboardPage() {
       {/* ── Compact stat strip ──────────────────────────────────────────────── */}
       {stats && (
         <div style={{
-          display: "grid", gridTemplateColumns: "repeat(6,1fr)",
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 145px), 1fr))",
           gap: "1px",
           background: "var(--color-border-tertiary,#e8e8e8)",
           border: "0.5px solid var(--color-border-tertiary,#e8e8e8)",
@@ -405,7 +405,7 @@ export default function DashboardPage() {
       {/* ── Two-column layout ────────────────────────────────────────────────── */}
       <div style={{
         display: "grid",
-        gridTemplateColumns: "minmax(0,3fr) minmax(0,2fr)",
+        gridTemplateColumns: "var(--overview-columns)",
         gap: 16, alignItems: "start",
       }}>
 
@@ -480,7 +480,7 @@ export default function DashboardPage() {
               }}>Overview</div>
 
               {/* ── Two mini charts side by side ── */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 190px), 1fr))", gap: 16 }}>
 
                 {/* Donut: events by status */}
                 <div>

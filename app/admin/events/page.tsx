@@ -160,7 +160,7 @@ export default function AdminEventsPage() {
       {!loading && events.length === 0 ? (
         <AdminEmpty icon={<CalendarDays style={{ width:"30px", height:"30px" }} />} message="No events found." />
       ) : (
-        <div style={{ background:t.surface, border:`1px solid ${t.borderLight}`, borderRadius:"6px", overflow:"hidden", opacity: loading ? 0.65 : 1, transition:"opacity 0.15s" }}>
+        <div className="data-table" style={{ background:t.surface, border:`1px solid ${t.borderLight}`, borderRadius:"6px", overflow:"hidden", opacity: loading ? 0.65 : 1, transition:"opacity 0.15s" }}>
           <div style={{ display:"grid", gridTemplateColumns:"3fr 1.4fr 1fr 1fr 1fr 72px", gap:"8px", padding:"10px 18px", background:"rgba(255,255,255,0.022)", fontSize:"10px", fontWeight:700, textTransform:"uppercase", letterSpacing:"0.1em", color:t.textSecondary }}>
             <span>Event</span><span>Organizer</span><span>Date</span><span>Status</span><span>Capacity</span>
             <span style={{ textAlign:"right" }}>Actions</span>

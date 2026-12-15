@@ -248,7 +248,7 @@ export default function ProfileEventsPage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))",
             gap: "1px",
             background: t.borderLight,
             borderRadius: "6px",

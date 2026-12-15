@@ -223,11 +223,11 @@ const OrderCard = memo(function OrderCard({ order }: { order: Order }) {
         (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
       }}
     >
-      <div style={{ display: "flex" }}>
+      <div className="flex flex-col sm:flex-row">
         {/* Banner */}
         <div
+          className="w-full sm:w-[112px]"
           style={{
-            width: "112px",
             minHeight: "112px",
             flexShrink: 0,
             position: "relative",
@@ -379,7 +379,7 @@ const OrderCard = memo(function OrderCard({ order }: { order: Order }) {
             style={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between",
+              justifyContent: "space-between", flexWrap: "wrap", gap: 8,
               borderTop: `1px solid ${t.borderLight}`,
               paddingTop: "12px",
             }}
@@ -488,7 +488,7 @@ function EmptyState() {
           display: "inline-flex",
           alignItems: "center",
           gap: "6px",
-          padding: "10px 20px",
+          padding: "10px clamp(6px, 2vw, 20px)",
           background: t.text,
           color: "#fff",
           borderRadius: "4px",
@@ -576,7 +576,7 @@ export default function OrdersPage() {
         />
       </div>
 
-      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 32px 80px" }}>
+      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 clamp(12px, 4vw, 32px) 80px" }}>
 
         {/* ── Header card ── */}
         <div
@@ -593,7 +593,7 @@ export default function OrdersPage() {
           {/* Top section: icon + title + stats */}
           <div
             style={{
-              padding: "28px 32px",
+              padding: "28px clamp(12px, 4vw, 32px)",
               display: "flex",
               alignItems: "flex-start",
               justifyContent: "space-between",
@@ -639,7 +639,7 @@ export default function OrdersPage() {
             {!loading && allOrders.length > 0 && (
               <div
                 style={{
-                  display: "flex",
+                  display: "flex", flexWrap: "wrap",
                   overflow: "hidden",
                   borderRadius: "4px",
                   border: `1px solid ${t.borderLight}`,
@@ -654,7 +654,7 @@ export default function OrdersPage() {
                     key={s.label}
                     style={{
                       background: t.bg,
-                      padding: "10px 20px",
+                      padding: "10px clamp(6px, 2vw, 20px)",
                       textAlign: "center",
                       borderLeft: i > 0 ? `1px solid ${t.borderLight}` : "none",
                     }}

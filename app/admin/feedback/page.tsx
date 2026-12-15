@@ -114,11 +114,11 @@ export default function AdminFeedbackPage() {
       {/* Filters */}
       <div style={{ display: "flex", gap: "12px", marginBottom: "20px", flexWrap: "wrap" }}>
         <div style={{ position: "relative", flex: "1 1 280px", maxWidth: "320px" }}>
-          <Search style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", width: "14px", height: "14px", color: t.textFaint }} />
+          <Search style={{ position: "absolute", insetInlineStart: "12px", top: "50%", transform: "translateY(-50%)", width: "14px", height: "14px", color: t.textFaint }} />
           <input
             type="text" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Search user or event..."
-            style={{ width: "100%", padding: "9px 14px 9px 34px", fontSize: "13px",  border: `1px solid ${t.border}`, borderRadius: "4px", outline: "none", color: t.text, background: t.surface }}
+            style={{ width: "100%", padding: "9px 14px", paddingInlineStart: 34, fontSize: "13px",  border: `1px solid ${t.border}`, borderRadius: "4px", outline: "none", color: t.text, background: t.surface }}
           />
         </div>
         <div style={{ display: "flex", gap: "4px" }}>

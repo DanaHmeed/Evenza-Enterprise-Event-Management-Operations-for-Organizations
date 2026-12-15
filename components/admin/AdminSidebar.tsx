@@ -1,13 +1,14 @@
 // components/admin/AdminSidebar.tsx
 "use client";
 
+import MobileSidebar from "@/components/shared/MobileSidebar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import {
   LayoutDashboard, Users, CalendarDays, MessageSquare,
-  ChevronLeft, X, DollarSign, Tag, Mail,
+  ChevronLeft, DollarSign, Tag, Mail,
 } from "lucide-react";
 import { t } from "@/components/admin/AdminUI";
 
@@ -86,6 +87,7 @@ function NavContent({ collapsed, setCollapsed, isActive, user, onNavigate }: Nav
             </Link>
             <div style={{ flex: 1 }} />
             <button
+              aria-label={onNavigate ? "Close menu" : "Collapse sidebar"}
               onClick={() => setCollapsed(true)}
               style={{
                 display: "flex", alignItems: "center", justifyContent: "center",
@@ -169,7 +171,7 @@ function NavContent({ collapsed, setCollapsed, isActive, user, onNavigate }: Nav
                     {/* Active left bar */}
                     {active && !collapsed && (
                       <div style={{
-                        position: "absolute", left: 0, top: "20%", bottom: "20%",
+                        position: "absolute", insetInlineStart: 0, top: "20%", bottom: "20%",
                         width: "2px", borderRadius: "0 2px 2px 0", background: t.accent,
                       }} />
                     )}
@@ -248,61 +250,30 @@ export default function AdminSidebar() {
   const pathname    = usePathname();
   const { user }    = useUser();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
   return (
     <>
-      {/* Mobile overlay */}
-      {mobileOpen && (
-        <div
-          className="lg:hidden"
-          onClick={() => setMobileOpen(false)}
-          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.65)", zIndex: 40 }}
-        />
-      )}
-
-      {/* Mobile sidebar */}
-      <aside
-        className="lg:hidden"
-        style={{
-          position: "fixed", top: 0, left: 0, height: "100%", width: "250px",
-          background: "#0e0e12", zIndex: 50,
-          transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",
-          transition: "transform 0.25s ease",
-          borderRight: `1px solid ${t.borderLight}`,
-        }}
-      >
-        <button
-          onClick={() => setMobileOpen(false)}
-          style={{
-            position: "absolute", top: "16px", right: "16px",
-            width: "28px", height: "28px", borderRadius: "4px",
-            border: "none", background: "transparent", color: t.textMuted,
-            cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-          }}
-        >
-          <X style={{ width: "16px", height: "16px" }} />
-        </button>
-        <NavContent
-          collapsed={false}
-          setCollapsed={setCollapsed}
-          isActive={isActive}
-          user={user}
-          onNavigate={() => setMobileOpen(false)}
-        />
-      </aside>
-
-      {/* Desktop sidebar */}
+      <MobileSidebar label="Admin menu" background="#0e0e12">
+        {(close) => (
+          <NavContent
+            collapsed={false}
+            setCollapsed={close}
+            isActive={isActive}
+            user={user}
+            onNavigate={close}
+          />
+        )}
+      </MobileSidebar>
       <aside
         className="hidden lg:flex"
         style={{
           flexDirection: "column",
           width: collapsed ? "60px" : "230px",
           background: "#0e0e12",
-          borderRight: `1px solid ${t.borderLight}`,
+          borderInlineEnd: `1px solid ${t.borderLight}`,
           transition: "width 0.22s ease",
           position: "relative",
           overflow: "visible",

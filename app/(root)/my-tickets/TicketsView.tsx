@@ -176,8 +176,10 @@ const QRModal = memo(function QRModal({
           border: `1px solid ${t.border}`,
           width: "100%",
           maxWidth: "360px",
+          maxHeight: "calc(100dvh - 32px)",
+          overscrollBehavior: "contain",
           boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
-          overflow: "hidden",
+          overflowY: "auto",
         }}
       >
         <div
@@ -361,10 +363,10 @@ const UpcomingCard = memo(function UpcomingCard({
     >
       <div style={{ height: "2px", background: t.accent, opacity: 0.55 }} />
 
-      <div style={{ display: "flex" }}>
+      <div className="flex flex-col sm:flex-row">
         <div
+          className="w-full sm:w-[128px]"
           style={{
-            width: "128px",
             minHeight: "124px",
             flexShrink: 0,
             position: "relative",
@@ -426,7 +428,8 @@ const UpcomingCard = memo(function UpcomingCard({
           style={{
             flex: 1,
             minWidth: 0,
-            padding: "20px 20px 20px 24px",
+            padding: "clamp(12px, 3vw, 20px)",
+            flexWrap: "wrap",
             display: "flex",
             gap: "20px",
             alignItems: "stretch",
@@ -479,7 +482,7 @@ const UpcomingCard = memo(function UpcomingCard({
               ))}
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "14px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap", marginTop: "14px" }}>
               <span
                 style={{
                   fontFamily: "monospace",
@@ -499,8 +502,8 @@ const UpcomingCard = memo(function UpcomingCard({
 
           <div
             style={{
-              borderLeft: `1px dashed ${t.border}`,
-              paddingLeft: "20px",
+              borderInlineStart: `1px dashed ${t.border}`,
+              paddingInlineStart: "12px",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
@@ -715,7 +718,7 @@ function EmptyState() {
           display: "inline-flex",
           alignItems: "center",
           gap: "6px",
-          padding: "10px 20px",
+          padding: "10px clamp(6px, 2vw, 20px)",
           background: t.text,
           color: "#fff",
           borderRadius: "4px",
@@ -773,7 +776,7 @@ export default function TicketsView({ tickets }: { tickets: TicketData[] }) {
         />
       </div>
 
-      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 32px 80px" }}>
+      <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 clamp(12px, 4vw, 32px) 80px" }}>
         <div
           style={{
             background: t.surface,
@@ -782,7 +785,7 @@ export default function TicketsView({ tickets }: { tickets: TicketData[] }) {
             marginTop: "-80px",
             position: "relative",
             zIndex: 1,
-            padding: "28px 32px",
+            padding: "28px clamp(12px, 4vw, 32px)",
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "space-between",
@@ -827,7 +830,7 @@ export default function TicketsView({ tickets }: { tickets: TicketData[] }) {
           {tickets.length > 0 && (
             <div
               style={{
-                display: "flex",
+                display: "flex", flexWrap: "wrap",
                 overflow: "hidden",
                 borderRadius: "4px",
                 border: `1px solid ${t.borderLight}`,
@@ -842,7 +845,7 @@ export default function TicketsView({ tickets }: { tickets: TicketData[] }) {
                   key={s.label}
                   style={{
                     background: t.bg,
-                    padding: "10px 20px",
+                    padding: "10px clamp(6px, 2vw, 20px)",
                     textAlign: "center",
                     borderLeft: i > 0 ? `1px solid ${t.borderLight}` : "none",
                   }}

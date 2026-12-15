@@ -227,7 +227,7 @@ export default function EventsClient({
           style={{
             maxWidth: "1400px",
             margin: "0 auto",
-            padding: "80px 48px 48px",
+            padding: "96px clamp(16px, 5vw, 48px) 48px",
           }}
         >
           <div className="flex items-center" style={{ gap: "12px", marginBottom: "24px" }}>
@@ -292,7 +292,7 @@ export default function EventsClient({
                 placeholder="Search events..."
                 style={{
                   width: "100%",
-                  padding: "12px 44px 12px 16px",
+                  padding: "12px 16px", paddingInlineEnd: 44,
                   fontSize: "14px",
                   color: "#1a1a1a",
                   background: "#fafaf8",
@@ -307,7 +307,7 @@ export default function EventsClient({
                 <Loader2
                   className="absolute top-1/2 -translate-y-1/2 animate-spin"
                   style={{
-                    right: "14px",
+                    insetInlineEnd: "14px",
                     width: "16px",
                     height: "16px",
                     color: "#aaa",
@@ -318,7 +318,7 @@ export default function EventsClient({
                 <Search
                   className="absolute top-1/2 -translate-y-1/2"
                   style={{
-                    right: "14px",
+                    insetInlineEnd: "14px",
                     width: "16px",
                     height: "16px",
                     color: "#aaa",
@@ -356,7 +356,7 @@ export default function EventsClient({
         style={{
           maxWidth: "1400px",
           margin: "0 auto",
-          padding: "48px 48px 96px",
+          padding: "48px clamp(16px, 5vw, 48px) 96px",
         }}
       >
         {hasFilters && (
@@ -494,7 +494,7 @@ export default function EventsClient({
             <div
               className="grid"
               style={{
-                gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
                 gap: "48px 32px",
               }}
             >

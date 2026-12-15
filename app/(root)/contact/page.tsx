@@ -196,7 +196,6 @@ export default function ContactPage() {
             margin: "0 auto",
             padding: "120px 48px 100px",
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
             gap: "80px",
             alignItems: "end",
           }}

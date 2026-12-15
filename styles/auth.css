@@ -5,7 +5,7 @@
   font-family: var(--font-dm-sans), sans-serif;
 }
 
-.auth-page::after {
+.auth-decoration::after {
   content: "";
   position: absolute;
   right: -16rem;
@@ -42,28 +42,17 @@
 }
 
 .auth-widget-wrap {
-  width: 100%;
-  /* Match the card height exactly so it never collapses */
-  min-height: 34rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 2rem 0;
-  /* Needed for the redirect overlay to be scoped here */
   position: relative;
 }
 
-.auth-root-box,
-.cl-rootBox {
+.auth-shell,
+.auth-shell :is(.auth-root-box, .cl-cardBox, .cl-card) {
+  min-width: 0;
   width: 100%;
-  min-height: 34rem;
+  max-width: 28rem;
 }
 
-.auth-clerk-card,
-.cl-card {
-  width: 100%;
-  min-height: 34rem;
-}
+.auth-forgot-link { display: inline-flex; align-items: center; min-height: 44px; }
 
 .auth-secondary-action {
   min-height: 1.75rem;
@@ -79,7 +68,7 @@
   pointer-events: none;
 }
 
-.auth-white-card {
+.auth-shell .auth-white-card {
   background: #f3eee5 !important;
   color: #191713 !important;
   border: 1px solid rgba(243, 238, 229, 0.24) !important;
@@ -87,24 +76,12 @@
   box-shadow: 24px 28px 70px rgba(0, 0, 0, 0.38) !important;
 }
 
-.auth-white-card .cl-card {
-  background: #f3eee5 !important;
-}
+.auth-shell .cl-card { box-shadow: none; }
 
-.auth-white-card .cl-footer,
-.auth-white-card .cl-footerAction,
-.auth-white-card .cl-footerActionText,
-.auth-white-card .cl-footerPages,
-.auth-white-card .cl-card > div:last-child {
-  background: #f3eee5 !important;
-  color: #191713 !important;
-  border-top: 1px solid #d8d0c3 !important;
-}
-
-.auth-white-card > *,
-.auth-white-card .cl-card > * {
-  backdrop-filter: none !important;
-  background-image: none !important;
+.auth-shell .cl-footer {
+  background: #f3eee5;
+  color: #191713;
+  border-top: 1px solid #d8d0c3;
 }
 
 .auth-redirect-overlay {
@@ -154,8 +131,12 @@
 }
 
 @media (max-width: 520px) {
-  .auth-widget-wrap { margin: 1rem 0; }
-  .auth-back-link { left: 1rem; top: 1rem; }
+  .auth-shell .cl-card, .auth-shell .cl-footer { padding-inline: clamp(1rem, 5vw, 2rem); }
+  .auth-shell .cl-formFieldInput { font-size: 1rem; min-height: 44px; }
+  .auth-shell :is(.cl-formButtonPrimary, .cl-socialButtonsBlockButton) { min-height: 44px; }
+  .auth-shell .cl-footerAction { flex-wrap: wrap; }
+  .auth-shell .cl-formFieldRow { flex-wrap: wrap; }
+  .auth-shell .cl-formFieldRow > .cl-formField { flex: 1 1 10rem; min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -48,15 +48,13 @@ export default function Footer() {
         style={{
           maxWidth: "1200px",
           margin: "0 auto",
-          padding: "64px 48px 0",
+          padding: "64px clamp(16px, 5vw, 48px) 0",
         }}
       >
         {/* ── Main grid ── */}
         <div
+          className="grid grid-cols-2 gap-6 md:grid-cols-[1.8fr_1fr_1fr_1fr] lg:gap-12"
           style={{
-            display: "grid",
-            gridTemplateColumns: "1.8fr 1fr 1fr 1fr",
-            gap: "48px",
             paddingBottom: "56px",
             borderBottom: `1px solid ${t.borderLight}`,
           }}
@@ -178,7 +176,7 @@ export default function Footer() {
             justifyContent: "space-between",
             flexWrap: "wrap",
             gap: "16px",
-            padding: "22px 0 28px",
+            padding: "22px 0 88px",
           }}
         >
           <p style={{ fontSize: "12px", fontWeight: 300, color: t.textMuted, margin: 0 }}>

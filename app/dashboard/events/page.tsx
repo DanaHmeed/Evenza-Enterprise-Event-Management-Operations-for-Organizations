@@ -55,7 +55,7 @@ function EventMenu({
   useEffect(() => {
     if (anchorRef.current) {
       const r = anchorRef.current.getBoundingClientRect();
-      setPos({ top: r.bottom + window.scrollY + 4, right: window.innerWidth - r.right });
+      setPos({ top: Math.max(8, Math.min(r.bottom + 4, window.innerHeight - 240)), right: Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth - 176)) });
     }
   }, [anchorRef]);
 
@@ -71,7 +71,9 @@ function EventMenu({
       {/* menu */}
       <div
         style={{
-          position: "absolute",
+          position: "fixed",
+          maxHeight: "calc(100dvh - 16px)",
+          overflowY: "auto",
           top: pos.top,
           right: pos.right,
           width: 168,
@@ -229,7 +231,7 @@ export default function MyEventsPage() {
         <div style={{
           position: "sticky", top: 0, zIndex: 50,
           background: "#fff", borderBottom: `1px solid ${t.borderLight}`,
-          padding: "0 24px", height: 52,
+          padding: "6px clamp(8px, 2vw, 24px)", minHeight: 52, flexWrap: "wrap", gap: 8,
           display: "flex", alignItems: "center", justifyContent: "space-between",
           boxShadow: "0 1px 0 rgba(0,0,0,0.04)",
         }}>
@@ -259,7 +261,7 @@ export default function MyEventsPage() {
         </div>
 
         {/* ── Page body ── */}
-        <div style={{ maxWidth: 1260, margin: "0 auto", padding: "28px 24px 60px" }}>
+        <div style={{ maxWidth: 1260, margin: "0 auto", padding: "28px clamp(0px, 5vw - 20px, 24px) 60px" }}>
 
           {/* Page heading */}
           <div style={{ marginBottom: 20 }}>
@@ -276,7 +278,7 @@ export default function MyEventsPage() {
             {/* Search */}
             <div style={{ position: "relative", flex: "1 1 260px", maxWidth: 320 }}>
               <Search style={{
-                position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)",
+                position: "absolute", insetInlineStart: 12, top: "50%", transform: "translateY(-50%)",
                 width: 14, height: 14, color: t.textFaint,
               }} />
               <input
@@ -285,7 +287,7 @@ export default function MyEventsPage() {
                 onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search events…"
                 style={{
-                  width: "100%", padding: "9px 14px 9px 34px", fontSize: 13,
+                  width: "100%", padding: "9px 14px", paddingInlineStart: 34, fontSize: 13,
                   fontFamily: "Rubik, sans-serif",
                   borderWidth: "1px", borderStyle: "solid", borderColor: t.border,
                   borderRadius: 4, outline: "none", color: t.text, background: "#fff",
@@ -321,7 +323,7 @@ export default function MyEventsPage() {
               }
             />
           ) : (
-            <div style={card}>
+            <div className="data-table" style={card}>
               {/* Table header */}
               <div style={{
                 display: "grid",

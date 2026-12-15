@@ -103,10 +103,10 @@ export default function ActionToast({
         style={{
           position: "fixed",
           top: 20,
-          right: 20,
+          insetInlineEnd: 20,
           zIndex: 9999,
-          minWidth: 300,
-          maxWidth: 400,
+          width: "min(400px, 100vw - 40px)",
+          overflowWrap: "anywhere",
           background: c.bg,
           border: `1px solid ${c.border}`,
           borderRadius: 6,

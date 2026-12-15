@@ -625,7 +625,7 @@ export default function ProfilePage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: `repeat(${stats.length}, 1fr)`,
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 140px), 1fr))",
             gap: "1px",
             background: t.borderLight,
             borderRadius: "6px",

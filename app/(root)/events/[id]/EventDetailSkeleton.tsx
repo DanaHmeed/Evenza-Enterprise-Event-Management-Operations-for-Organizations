@@ -19,11 +19,11 @@ export default function EventDetailSkeleton() {
         style={{
           maxWidth: "1200px",
           margin: "0 auto",
-          padding: "48px 48px 96px",
+          padding: "48px clamp(16px, 4vw, 48px) 96px",
           display: "grid",
-          gridTemplateColumns: "1fr 380px",
           gap: "56px",
         }}
+        className="grid-cols-1 lg:grid-cols-[1fr_380px]"
       >
         {/* Left column */}
         <div>

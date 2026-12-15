@@ -274,7 +274,7 @@ const [stale,   setStale]   = useState<boolean>(_cache.isStale);
 
       {/* ── Charts row ── */}
       {s && (
-        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:"10px", marginBottom:"16px" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap:"10px", marginBottom:"16px" }}>
 
           {/* Registrations donut */}
           <div style={{ background:t.surface, border:`1px solid ${t.borderLight}`, borderRadius:"8px", padding:"20px" }}>
@@ -348,7 +348,7 @@ const [stale,   setStale]   = useState<boolean>(_cache.isStale);
       )}
 
       {/* ── Activity panels ── */}
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))", gap:"10px", marginBottom:"16px" }}>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap:"10px", marginBottom:"16px" }}>
 
         <ActivityPanel title="Recent Users" href="/admin/users">
           {recentUsers.length === 0

@@ -117,8 +117,8 @@ const S = {
   } as React.CSSProperties,
 
   /* content area */
-  contentWrap: { maxWidth: "1200px", margin: "0 auto", padding: "48px 48px 96px" } as React.CSSProperties,
-  grid: { display: "grid", gridTemplateColumns: "1fr 380px", gap: "56px", alignItems: "start" } as React.CSSProperties,
+  contentWrap: { maxWidth: "1200px", margin: "0 auto", padding: "48px clamp(16px, 4vw, 48px) 96px" } as React.CSSProperties,
+  grid: { display: "grid",  gap: "56px", alignItems: "start" } as React.CSSProperties,
 
   /* alert */
   alertSuccess: {

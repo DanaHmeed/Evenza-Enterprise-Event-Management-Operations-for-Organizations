@@ -346,10 +346,9 @@ export default function TermsPage() {
           margin: "0 auto",
           padding: "48px 24px 100px",
           display: "grid",
-          gridTemplateColumns: "200px 1fr",
           gap: "48px",
         }}
-        className="grid-cols-1 lg:grid-cols-none"
+        className="grid-cols-1 lg:grid-cols-[200px_minmax(0,1fr)]"
       >
         {/* Sticky TOC */}
         <nav

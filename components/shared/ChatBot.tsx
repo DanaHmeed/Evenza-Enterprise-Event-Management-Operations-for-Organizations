@@ -3,6 +3,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { BotMessageSquare } from "lucide-react";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 interface Message {
   role: "user" | "assistant";
@@ -10,6 +11,7 @@ interface Message {
 }
 
 export default function ChatBot() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -24,7 +26,7 @@ export default function ChatBot() {
 
   useEffect(() => {
     if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      if (messages.length > 1) messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
       inputRef.current?.focus();
     }
   }, [messages, isOpen]);
@@ -74,17 +76,19 @@ export default function ChatBot() {
     }
   };
 
+  if (/^\/(sign-in|sign-up|forgot-password)(\/|$)/.test(pathname)) return null;
+
   return (
     <>
       {/* Chat Window */}
       {isOpen && (
-        <div
+        <div className="chat-panel"
           style={{
             position: "fixed",
-            bottom: "88px",
-            right: "24px",
-            width: "360px",
-            maxHeight: "520px",
+            bottom: "var(--chat-bottom, 88px)",
+            insetInlineEnd: "clamp(12px, 4vw, 24px)",
+            width: "min(360px, 92vw)",
+            maxHeight: "min(520px, 100dvh - var(--chat-clearance, 100px))",
             background: "#ffffff",
             border: "1px solid #e8e8e4",
             borderRadius: "16px",
@@ -100,7 +104,7 @@ export default function ChatBot() {
           {/* Header */}
           <div
             style={{
-              padding: "16px 20px",
+              padding: "clamp(6px, 2dvh, 16px) 12px",
               borderBottom: "1px solid #f0f0ec",
               display: "flex",
               alignItems: "center",
@@ -113,6 +117,7 @@ export default function ChatBot() {
                 <Image
                   src="/icons/chatLogo.png"
                   alt="Evenza Assistant Avatar"
+                  className="w-12 sm:w-[70px]"
                   width={70}
                   height={70}
                 />
@@ -128,6 +133,7 @@ export default function ChatBot() {
               </div>
             </div>
             <button
+              className="size-11 shrink-0"
               onClick={() => setIsOpen(false)}
               style={{
                 background: "none",
@@ -155,6 +161,7 @@ export default function ChatBot() {
           <div
             style={{
               flex: 1,
+              minWidth: 0,
               overflowY: "auto",
               padding: "16px",
               display: "flex",
@@ -181,6 +188,7 @@ export default function ChatBot() {
                       msg.role === "user" ? "14px 14px 4px 14px" : "14px 14px 14px 4px",
                     background: msg.role === "user" ? "#1a1a1a" : "#ffffff",
                     color: msg.role === "user" ? "#ffffff" : "#1a1a1a",
+                    overflowWrap: "anywhere",
                     fontSize: "13.5px",
                     lineHeight: "1.55",
                     border: msg.role === "user" ? "none" : "1px solid #eeeeea",
@@ -246,11 +254,12 @@ export default function ChatBot() {
               disabled={isLoading}
               style={{
                 flex: 1,
+                minWidth: 0,
                 border: "1px solid #e8e8e4",
                 borderRadius: "10px",
                 padding: "9px 14px",
-                fontSize: "13.5px",
-            fontFamily: "Rubik, sans-serif",
+                fontSize: "16px",
+                fontFamily: "Rubik, sans-serif",
                 outline: "none",
                 background: "#fafaf8",
                 color: "#1a1a1a",
@@ -300,13 +309,14 @@ export default function ChatBot() {
 
       {/* Floating Button */}
       <button
+        className="chat-trigger"
         onClick={() => setIsOpen((prev) => !prev)}
         style={{
           position: "fixed",
-          bottom: "24px",
-          right: "24px",
-          width: "52px",
-          height: "52px",
+          bottom: "var(--chat-offset, 24px)",
+          insetInlineEnd: "var(--chat-end, clamp(12px, 4vw, 24px))",
+          width: "var(--chat-size, 52px)",
+          height: "var(--chat-size, 52px)",
           borderRadius: "14px",
           background: "#1a1a1a",
           border: "none",

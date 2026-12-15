@@ -1,9 +1,10 @@
 // components/dashboard/DashboardSidebar.tsx
 "use client";
 
+import MobileSidebar from "@/components/shared/MobileSidebar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import {
   LayoutDashboard,
@@ -143,6 +144,7 @@ function NavContent({
             <div style={{ flex: 1 }} />
 
             <button
+              aria-label={onNavigate ? "Close menu" : "Collapse sidebar"}
               onClick={() => setCollapsed(true)}
               style={{
                 display: "flex",
@@ -176,7 +178,7 @@ function NavContent({
       <nav
         style={{
           flex: 1,
-          overflowY: "hidden",
+          overflowY: "auto",
           padding: collapsed ? "16px 8px" : "16px 10px",
         }}
       >
@@ -357,7 +359,6 @@ export default function DashboardSidebar() {
   const { user }  = useUser();
   const [collapsed, setCollapsed] = useState(false);
 
-  useEffect(() => {}, [pathname]);
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -370,13 +371,25 @@ export default function DashboardSidebar() {
   };
 
   return (
+    <>
+      <MobileSidebar label="Dashboard menu" background={t.bg}>
+        {(close) => (
+          <NavContent
+            collapsed={false}
+            setCollapsed={close}
+            isActive={isActive}
+            user={user}
+            onNavigate={close}
+          />
+        )}
+      </MobileSidebar>
     <aside
       className="hidden lg:flex"
       style={{
         flexDirection: "column",
         width: collapsed ? "64px" : "240px",
         background: t.bg,
-        borderRight: `1px solid ${t.borderLight}`,
+        borderInlineEnd: `1px solid ${t.borderLight}`,
         transition: "width 0.2s ease",
         flexShrink: 0,
       }}
@@ -388,5 +401,6 @@ export default function DashboardSidebar() {
         user={user}
       />
     </aside>
+    </>
   );
 }

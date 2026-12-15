@@ -171,7 +171,7 @@ export default async function MyHubPage() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(4, 1fr)",
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 125px), 1fr))",
             gap: "10px",
             marginBottom: "40px",
           }}
@@ -226,7 +226,7 @@ export default async function MyHubPage() {
 
         {data.recommended.length > 0 && (
           <Section title="Recommended for You" action={{ label: "Browse all", href: "/events" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))", gap: "10px" }}>
               {data.recommended.slice(0, 3).map((event) => (
                 <RecommendedCard key={event.id} event={event} />
               ))}

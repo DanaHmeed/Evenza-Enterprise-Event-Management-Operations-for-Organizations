@@ -1,17 +1,8 @@
 /* styles/globals.css — Evenza Global Styles */
 @import "tailwindcss";
 
-/*  Reset  */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  
-}
-
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
 }
 
 body {
@@ -19,7 +10,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #010127;
-  overflow-x: hidden;
   width: 100%;
 }
 
@@ -54,9 +44,8 @@ body {
 }
 
 /*  Images ─── */
-img {
-  max-width: 100%;
-  height: auto;
+@layer base {
+  img { max-width: 100%; height: auto; }
 }
 
 /* ─── Keyframes ─── */
@@ -309,4 +298,58 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .site-navbar *, .site-navbar *::before, .site-navbar *::after { transition-duration: 0.01ms !important; }
+}
+@media (width < 64rem) {
+  body:has(.site-navbar) .chat-trigger {
+    top: 14px;
+    --chat-size: 44px;
+    --chat-end: 68px;
+    --chat-offset: auto;
+  }
+  body:has(.site-navbar) .chat-panel {
+    --chat-bottom: 12px;
+    --chat-clearance: 88px;
+  }
+}
+
+html:has(#mobile-trigger[aria-expanded="true"]) { overflow: hidden; }
+body:has(#mobile-nav, dialog[open], [aria-modal="true"]) :is(.chat-trigger, .chat-panel) {
+  display: none !important;
+}
+
+.workspace-content {
+  container-type: inline-size;
+}
+
+.workspace-content > * {
+  --overview-columns: minmax(0, 1fr);
+  --editor-columns: minmax(0, 1fr);
+  --feedback-columns: 32px minmax(0, 1fr);
+}
+
+@container (min-width: 48rem) {
+  .workspace-content > * {
+    --overview-columns: minmax(0, 3fr) minmax(0, 2fr);
+    --feedback-columns: 32px 1fr auto auto auto auto auto;
+  }
+}
+
+@container (min-width: 58rem) {
+  .workspace-content > * {
+    --editor-columns: minmax(0, 1fr) 340px;
+  }
+  .editor-sidebar { position: sticky; }
+}
+
+.data-table {
+  overflow-x: auto !important;
+  overscroll-behavior-inline: contain;
+}
+.data-table > div { min-width: 46rem; }
+.data-table > div > * { min-width: 0; overflow-wrap: anywhere; }
+
+.workspace-content :is(input, textarea, select) { min-width: 0; max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

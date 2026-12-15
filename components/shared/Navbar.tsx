@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useUser, SignOutButton } from "@clerk/nextjs";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import {
   Menu,
   X,
@@ -194,8 +194,9 @@ function MegaDropdown({
             style={{
               position: "absolute",
               left: "50%",
-              transform: "translateX(-50%)",
-              top: "calc(100% + 4px)",
+              translate: "-50% 0",
+              top: "100%",
+              maxHeight: "calc(100dvh - 72px)",
               width: "720px",
               maxWidth: "calc(100vw - 48px)",
               background: t.surface,
@@ -203,7 +204,7 @@ function MegaDropdown({
               borderRadius: "8px",
               boxShadow:
                 "0 16px 48px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04)",
-              overflow: "hidden",
+              overflowY: "auto",
               zIndex: 50,
               display: "flex",
             }}
@@ -444,14 +445,19 @@ function DropdownMenuItem({
    Nav Trigger with chevron
    ═══════════════════════════════════════════ */
 function NavDropdownTrigger({
+  onPress,
   label,
   isOpen,
 }: {
+  onPress: () => void;
   label: string;
   isOpen: boolean;
 }) {
   return (
     <button
+      aria-expanded={isOpen}
+      onClick={onPress}
+      className="min-h-11"
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -586,6 +592,24 @@ export default function Navbar() {
   const [mobileExploreOpen, setMobileExploreOpen] = useState(false);
   const [mobilePlatformOpen, setMobilePlatformOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setMobileMenuOpen(false);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+        document.getElementById("mobile-trigger")?.focus();
+      }
+    };
+    desktop.addEventListener("change", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <nav
       className={`site-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
@@ -594,10 +618,10 @@ export default function Navbar() {
           : "site-navbar--top"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="flex justify-between items-center h-[72px]">
           {/* Logo */}
-          <Link href="/" className="flex items-center flex-1">
+          <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center me-auto lg:me-0 lg:flex-1">
             <motion.span
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -615,15 +639,14 @@ export default function Navbar() {
           {/* ═══════════════════════════════════
               Center Nav with Mega Dropdowns
               ═══════════════════════════════════ */}
-          <div className="hidden lg:flex items-center gap-8 absolute left-1/2 transform -translate-x-1/2">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-8 absolute left-1/2 transform -translate-x-1/2">
             {/* Explore dropdown */}
             <div
               ref={exploreRef}
-              style={{ position: "relative" }}
               onMouseEnter={openExplore}
               onMouseLeave={() => setExploreOpen(false)}
             >
-              <NavDropdownTrigger label="Explore" isOpen={exploreOpen} />
+              <NavDropdownTrigger onPress={openExplore} label="Explore" isOpen={exploreOpen} />
               <MegaDropdown
                 sections={exploreDropdown}
                 promoImage="/images/admin.png"
@@ -638,11 +661,10 @@ export default function Navbar() {
             {/* Platform dropdown */}
             <div
               ref={platformRef}
-              style={{ position: "relative" }}
               onMouseEnter={openPlatform}
               onMouseLeave={() => setPlatformOpen(false)}
             >
-              <NavDropdownTrigger label="Platform" isOpen={platformOpen} />
+              <NavDropdownTrigger onPress={openPlatform} label="Platform" isOpen={platformOpen} />
               <MegaDropdown
                 sections={platformDropdown}
                 promoImage="/images/attendee.png"
@@ -762,15 +784,16 @@ export default function Navbar() {
                   <div
                     style={{
                       position: "absolute",
-                      right: 0,
+                      insetInlineEnd: 0,
                       top: "calc(100% + 8px)",
+                      maxHeight: "calc(100dvh - 80px)",
                       width: "260px",
                       background: "#fff",
                       border: "1px solid #e5e5e0",
                       borderRadius: "6px",
                       boxShadow:
                         "0 12px 40px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04)",
-                      overflow: "hidden",
+                      overflowY: "auto",
                       zIndex: 100,
                     }}
                   >
@@ -979,8 +1002,16 @@ export default function Navbar() {
               Mobile Button
               ═══════════════════════════════════ */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden text-gray-700 p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            id="mobile-trigger"
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => {
+              setMobileExploreOpen(false);
+              setMobilePlatformOpen(false);
+              setMobileMenuOpen(!mobileMenuOpen);
+            }}
+            className="lg:hidden text-gray-700 p-2.5 hover:bg-gray-100 rounded-lg transition-colors"
           >
             {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -989,15 +1020,18 @@ export default function Navbar() {
         {/* ═══════════════════════════════════
             Mobile Menu
             ═══════════════════════════════════ */}
+        <MotionConfig reducedMotion="user">
         <AnimatePresence>
           {mobileMenuOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden pb-4 border-t border-gray-200 pt-4 overflow-hidden"
+              id="mobile-nav"
+              transition={{ duration: 0.24, ease: "easeInOut" }}
+              className="lg:hidden overflow-hidden"
             >
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1 max-h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain border-t border-gray-200 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] [&_a]:min-h-11 [&_button]:min-h-11">
                 {/* Mobile Explore Accordion */}
                 <MobileAccordion
                   label="Explore"
@@ -1033,6 +1067,9 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Contact
+                </MobileNavLink>
+                <MobileNavLink href="/events" onClick={() => setMobileMenuOpen(false)}>
+                  Discover Events
                 </MobileNavLink>
                 {isOrganizer && (
                   <MobileNavLink
@@ -1087,7 +1124,7 @@ export default function Navbar() {
                     <SignOutButton redirectUrl="/">
                       <button
                         onClick={() => setMobileMenuOpen(false)}
-                        className="w-full text-left text-red-600 hover:bg-red-50 font-medium px-4 py-3 rounded-lg transition-all"
+                        className="w-full text-start text-red-600 hover:bg-red-50 font-medium px-4 py-3 rounded-lg transition-all"
                       >
                         Log Out
                       </button>
@@ -1098,6 +1135,7 @@ export default function Navbar() {
             </motion.div>
           )}
         </AnimatePresence>
+        </MotionConfig>
       </div>
     </nav>
   );
@@ -1123,6 +1161,7 @@ function MobileAccordion({
     <div>
       <button
         onClick={onToggle}
+        aria-expanded={isOpen}
         className="w-full flex items-center justify-between text-gray-700 hover:text-gray-900 hover:bg-gray-50 transition-all font-medium px-4 py-3 rounded-lg"
       >
         {label}
@@ -1144,7 +1183,7 @@ function MobileAccordion({
             exit={{ opacity: 0, height: 0 }}
             style={{ overflow: "hidden" }}
           >
-            <div style={{ padding: "4px 0 8px 16px" }}>
+            <div className="pt-1 pb-2 ps-4">
               {sections.map((section) => (
                 <div key={section.title} style={{ marginBottom: "8px" }}>
                   <p

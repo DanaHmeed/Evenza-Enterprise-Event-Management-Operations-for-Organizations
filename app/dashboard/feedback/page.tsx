@@ -79,7 +79,7 @@ export default function OrganizerFeedbackPage() {
     });
 
   return (
-    <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 24px 60px" }}>
+    <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px clamp(0px, 5vw - 20px, 24px) 60px" }}>
 
       {/* ── Header ────────────────────────────────────────────────────────── */}
       <div style={{
@@ -99,7 +99,7 @@ export default function OrganizerFeedbackPage() {
 
       {/* ── Stat strip ────────────────────────────────────────────────────── */}
       <div style={{
-        display: "grid", gridTemplateColumns: "repeat(3,1fr)",
+        display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))",
         gap: "1px",
         background: "var(--color-border-tertiary,#e8e8e8)",
         border: "0.5px solid var(--color-border-tertiary,#e8e8e8)",
@@ -198,7 +198,7 @@ export default function OrganizerFeedbackPage() {
                   onClick={() => setExpandedId(expanded ? null : fb.id)}
                   style={{
                     display: "grid",
-                    gridTemplateColumns: "32px 1fr auto auto auto auto auto",
+                    gridTemplateColumns: "var(--feedback-columns)",
                     gap: 12, alignItems: "center",
                     padding: "12px 16px", cursor: "pointer",
                     transition: "background 0.12s",

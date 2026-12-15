@@ -54,10 +54,10 @@ export default function DashboardLayout({
   if (!isAuthorized) return null;
 
   return (
-    <div className={`${rubik.className} flex h-screen bg-gray-50 overflow-hidden`}>
+    <div className={`${rubik.className} flex flex-col lg:flex-row h-dvh bg-gray-50 overflow-hidden`}>
       <DashboardSidebar />
-      <main className="flex-1 overflow-y-auto">
-        <div className="p-6 lg:p-8 max-w-[1400px]">{children}</div>
+      <main className="min-w-0 flex-1 overflow-y-auto">
+        <div className="workspace-content px-3 pt-3 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 pb-24 max-w-[1400px]">{children}</div>
       </main>
     </div>
   );

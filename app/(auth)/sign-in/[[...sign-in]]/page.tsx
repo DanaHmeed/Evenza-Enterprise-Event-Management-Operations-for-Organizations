@@ -42,7 +42,7 @@ export default function SignInPage() {
             },
             elements: {
               rootBox: "auth-root-box",
-              card: "auth-white-card",
+              cardBox: "auth-white-card",
               formButtonPrimary: "transition-all duration-150",
               footerAction: "flex justify-center",
             },

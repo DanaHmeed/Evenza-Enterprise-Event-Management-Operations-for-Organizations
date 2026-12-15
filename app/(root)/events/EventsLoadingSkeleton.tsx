@@ -13,7 +13,7 @@ export default function EventsLoadingSkeleton() {
           style={{
             maxWidth: "1400px",
             margin: "0 auto",
-            padding: "80px 48px 48px",
+            padding: "96px clamp(16px, 5vw, 48px) 48px",
           }}
         >
           <div
@@ -91,13 +91,13 @@ export default function EventsLoadingSkeleton() {
         style={{
           maxWidth: "1400px",
           margin: "0 auto",
-          padding: "48px 48px 96px",
+          padding: "48px clamp(16px, 5vw, 48px) 96px",
         }}
       >
         <div
           className="grid"
           style={{
-            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 280px), 1fr))",
             gap: "48px 32px",
           }}
         >

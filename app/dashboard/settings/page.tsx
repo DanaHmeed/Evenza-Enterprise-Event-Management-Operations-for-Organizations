@@ -57,7 +57,7 @@ export default function OrganizerSettingsPage() {
   ];
 
   return (
-      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px 24px 60px" }}>
+      <div style={{ maxWidth: 1240, margin: "0 auto", padding: "28px clamp(0px, 5vw - 20px, 24px) 60px" }}>
 
       {/* ── Header ──────────────────────────────────────────────────────────── */}
       <div style={{

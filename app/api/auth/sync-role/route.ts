@@ -3,8 +3,6 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import prisma from "@/lib/db/prisma";
 
 // POST /api/auth/sync-role
-// Stamps the user's DB role into Clerk publicMetadata so future requests
-// can read it instantly without a DB roundtrip.
 export async function POST() {
   const { userId } = await auth();
 
